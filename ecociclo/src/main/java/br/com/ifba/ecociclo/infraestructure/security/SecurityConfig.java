@@ -48,7 +48,9 @@ public class SecurityConfig {
                 // Libera o login e protege as demais rotas.
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/usuarios/login", "/api/usuarios").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/usuarios/login", "/api/usuarios",
+                                "/api/usuarios/recuperar-senha", "/api/usuarios/recuperar-senha/validar",
+                                "/api/usuarios/redefinir-senha").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .anyRequest().authenticated()
                 )

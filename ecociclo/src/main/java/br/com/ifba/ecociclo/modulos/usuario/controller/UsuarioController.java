@@ -3,9 +3,13 @@ package br.com.ifba.ecociclo.modulos.usuario.controller;
 import br.com.ifba.ecociclo.infraestructure.security.TokenService;
 import br.com.ifba.ecociclo.modulos.endereco.dto.request.EnderecoRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.CadastroRequestDTO;
+import br.com.ifba.ecociclo.modulos.usuario.dto.request.RecuperarSenhaRequestDTO;
+import br.com.ifba.ecociclo.modulos.usuario.dto.request.RedefinirSenhaRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.UsuarioUpdateRequestDTO;
+import br.com.ifba.ecociclo.modulos.usuario.dto.request.ValidarCodigoRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.response.UsuarioResponseDTO;
 import br.com.ifba.ecociclo.modulos.usuario.model.Usuario;
+import br.com.ifba.ecociclo.modulos.usuario.service.RecuperacaoSenhaService;
 import br.com.ifba.ecociclo.modulos.usuario.service.UsuarioService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -28,6 +32,30 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
     private final AuthenticationManager manager;
     private final TokenService tokenService;
+    private final RecuperacaoSenhaService recuperacaoSenhaService;
+
+    // --- RECUPERAÇÃO DE SENHA (rotas públicas) ---
+
+    /** Passo 1: envia o código por e-mail. Responde 204 exista o e-mail ou não. */
+    @PostMapping("/recuperar-senha")
+    public ResponseEntity<Void> solicitarRecuperacaoSenha(@Valid @RequestBody RecuperarSenhaRequestDTO dto) {
+        recuperacaoSenhaService.solicitar(dto.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Passo 2 (opcional): confere o código sem consumi-lo. */
+    @PostMapping("/recuperar-senha/validar")
+    public ResponseEntity<Void> validarCodigoRecuperacao(@Valid @RequestBody ValidarCodigoRequestDTO dto) {
+        recuperacaoSenhaService.validar(dto.email(), dto.codigo());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Passo 3: troca a senha e consome o código. */
+    @PostMapping("/redefinir-senha")
+    public ResponseEntity<Void> redefinirSenha(@Valid @RequestBody RedefinirSenhaRequestDTO dto) {
+        recuperacaoSenhaService.redefinir(dto.email(), dto.codigo(), dto.novaSenha());
+        return ResponseEntity.noContent().build();
+    }
 
     // --- NOVO ENDPOINT DE LOGIN ---
     @PostMapping("/login")
