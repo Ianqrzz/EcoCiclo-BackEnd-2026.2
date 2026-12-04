@@ -6,6 +6,7 @@ import br.com.ifba.ecociclo.modulos.associacao.model.Associacao;
 import br.com.ifba.ecociclo.modulos.associacao.repository.AssociacaoRepository;
 import br.com.ifba.ecociclo.modulos.coletor.model.Coletor;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
+import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
 import br.com.ifba.ecociclo.modulos.endereco.model.Endereco;
 import br.com.ifba.ecociclo.modulos.usuario.dto.response.UsuarioResponseDTO;
@@ -86,7 +87,7 @@ public class AssociacaoService {
     public UsuarioResponseDTO atribuirColetor(UUID associacaoId, UUID coletorId) {
         Associacao associacao = buscarEntidadePorId(associacaoId);
         Coletor coletor = coletorRepository.findById(coletorId)
-                .orElseThrow(() -> new RuntimeException("Coletor não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Coletor não encontrado."));
 
         coletor.setAssociacao(associacao);
         coletorRepository.save(coletor);
@@ -103,7 +104,7 @@ public class AssociacaoService {
 
     private Associacao buscarEntidadePorId(UUID id) {
         return associacaoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Associação não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Associação não encontrada."));
     }
 
     private void vincularEndereco(Associacao associacao, AssociacaoRequestDTO dto) {
