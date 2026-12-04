@@ -1,5 +1,6 @@
 package br.com.ifba.ecociclo.infraestructure.security;
 
+import br.com.ifba.ecociclo.infraestructure.exception.FalhaGeracaoTokenException;
 import br.com.ifba.ecociclo.modulos.usuario.model.Usuario;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -87,7 +88,7 @@ public class TokenService {
                     .withExpiresAt(agora.plus(expiracao))
                     .sign(algorithm);
         } catch (JWTCreationException exception) {
-            throw new RuntimeException("Erro ao gerar token jwt", exception);
+            throw new FalhaGeracaoTokenException("Erro ao gerar token jwt", exception);
         }
     }
 
