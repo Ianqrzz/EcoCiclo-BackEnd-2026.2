@@ -1,5 +1,8 @@
 export interface EnderecoRequest {
+  nome?: string;        // apelido, ex.: "Casa", "Trabalho" (máx. 60)
   logradouro: string;
+  numero?: string;      // máx. 20
+  complemento?: string; // máx. 120
   bairro: string;
   cidade: string;
   estado: string;
@@ -9,7 +12,10 @@ export interface EnderecoRequest {
 
 export interface EnderecoResponse {
   id: string;
+  nome?: string;
   logradouro: string;
+  numero?: string;
+  complemento?: string;
   bairro: string;
   cidade: string;
   estado: string;

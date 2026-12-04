@@ -18,7 +18,6 @@ import br.com.ifba.ecociclo.modulos.usuario.repository.UsuarioRepository;
 import br.com.ifba.ecociclo.infraestructure.security.SecurityActor;
 import br.com.ifba.ecociclo.modulos.endereco.dto.request.EnderecoRequestDTO;
 import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
-import br.com.ifba.ecociclo.modulos.endereco.model.Endereco;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -105,13 +104,7 @@ public class UsuarioService {
 
     private void vincularEndereco(Usuario usuario, EnderecoRequestDTO enderecoDto) {
         if (enderecoDto != null) {
-            Endereco endereco = new Endereco();
-            endereco.setLogradouro(enderecoDto.logradouro());
-            endereco.setBairro(enderecoDto.bairro());
-            endereco.setCidade(enderecoDto.cidade());
-            endereco.setEstado(enderecoDto.estado());
-            endereco.setCep(enderecoDto.cep());
-            usuario.adicionarEndereco(endereco);
+            usuario.adicionarEndereco(enderecoDto.paraEntidade());
         }
     }
 
@@ -125,13 +118,7 @@ public class UsuarioService {
             throw new IllegalArgumentException("Os dados do endereço são obrigatórios.");
         }
 
-        Endereco endereco = new Endereco();
-        endereco.setLogradouro(enderecoDto.logradouro());
-        endereco.setBairro(enderecoDto.bairro());
-        endereco.setCidade(enderecoDto.cidade());
-        endereco.setEstado(enderecoDto.estado());
-        endereco.setCep(enderecoDto.cep());
-        usuario.adicionarEndereco(endereco);
+        usuario.adicionarEndereco(enderecoDto.paraEntidade());
 
         usuarioRepository.save(usuario);
         return converterParaResponse(usuario);
@@ -188,27 +175,10 @@ public class UsuarioService {
         List<EnderecoResponseDTO> enderecosDto = null;
         if (usuario.getEnderecos() != null && !usuario.getEnderecos().isEmpty()) {
             enderecosDto = usuario.getEnderecos().stream()
-                    .map(e -> new EnderecoResponseDTO(
-                            e.getId(),
-                            e.getLogradouro(),
-                            e.getBairro(),
-                            e.getCidade(),
-                            e.getEstado(),
-                            e.getCep(),
-                            e.getUsuario() != null ? e.getUsuario().getId() : null
-                    ))
+                    .map(EnderecoResponseDTO::de)
                     .toList();
 
-            Endereco e = usuario.getEnderecos().get(0);
-            enderecoDto = new EnderecoResponseDTO(
-                    e.getId(),
-                    e.getLogradouro(),
-                    e.getBairro(),
-                    e.getCidade(),
-                    e.getEstado(),
-                    e.getCep(),
-                    e.getUsuario() != null ? e.getUsuario().getId() : null
-            );
+            enderecoDto = EnderecoResponseDTO.de(usuario.getEnderecos().get(0));
         }
         Double pontuacao = usuario instanceof Doador doador ? doador.getPontuacao() : null;
         AssociacaoResumoDTO associacaoDto = null;
