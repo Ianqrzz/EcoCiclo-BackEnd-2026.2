@@ -13,7 +13,7 @@ public class TelefoneValidator implements ConstraintValidator<Telefone, String> 
         if (!valor.matches("[0-9()\\s-]+")) {
             return false;
         }
-        int digitos = normalizar(valor).length();
+        int digitos = valor.replaceAll("\\D", "").length();
         return digitos == 10 || digitos == 11;
     }
 
