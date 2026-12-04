@@ -4,11 +4,14 @@ import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
 import br.com.ifba.ecociclo.infraestructure.validation.TelefoneValidator;
 import br.com.ifba.ecociclo.modulos.administrador.model.Administrador;
 import br.com.ifba.ecociclo.modulos.administrador.repository.AdministradorRepository;
+import br.com.ifba.ecociclo.modulos.agendamento.enums.StatusAgendamento;
+import br.com.ifba.ecociclo.modulos.agendamento.repository.AgendamentoRepository;
 import br.com.ifba.ecociclo.modulos.associacao.dto.response.AssociacaoResumoDTO;
 import br.com.ifba.ecociclo.modulos.coletor.model.Coletor;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
 import br.com.ifba.ecociclo.modulos.doador.model.Doador;
 import br.com.ifba.ecociclo.modulos.doador.repository.DoadorRepository;
+import br.com.ifba.ecociclo.modulos.resgate.repository.ResgateRepository;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.CadastroRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.UsuarioUpdateRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.response.UsuarioResponseDTO;
@@ -23,6 +26,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -36,6 +41,11 @@ public class UsuarioService {
     private final AdministradorRepository administradorRepository;
     private final UsuarioRepository usuarioRepository;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final AgendamentoRepository agendamentoRepository;
+    private final ResgateRepository resgateRepository;
+
+    private static final List<StatusAgendamento> STATUS_EM_ABERTO =
+            List.of(StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO);
 
     @Transactional
     public UsuarioResponseDTO salvar(CadastroRequestDTO dto) {
@@ -136,6 +146,7 @@ public class UsuarioService {
     public List<UsuarioResponseDTO> listarTodos() {
         SecurityActor.requireAdmin();
         return usuarioRepository.findAll().stream()
+                .filter(usuario -> !usuario.isExcluido())
                 .map(this::converterParaResponse)
                 .collect(Collectors.toList());
     }
@@ -168,13 +179,47 @@ public class UsuarioService {
         return converterParaResponse(usuarioRepository.save(usuario));
     }
 
+    /**
+     * Bloqueia a exclusão se houver coletas em aberto. Com histórico, anonimiza a conta
+     * para manter as referências; sem vínculos, remove o registro.
+     */
     @Transactional
     public void deletar(UUID id) {
         SecurityActor.requireSelfOrAdmin(id);
-        if (!usuarioRepository.existsById(id)) {
-            throw new RuntimeException("Usuário não encontrado.");
+        Usuario usuario = usuarioRepository.findById(id)
+                .filter(u -> !u.isExcluido())
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+
+        if (agendamentoRepository.existeVinculoComStatus(id, STATUS_EM_ABERTO)) {
+            throw RegraNegocioException.conflito("COLETAS_PENDENTES",
+                    "Não é possível excluir esta conta, pois existem coletas agendadas vinculadas a este perfil.");
         }
-        usuarioRepository.deleteById(id);
+
+        boolean possuiHistorico = agendamentoRepository.existeVinculo(id) || resgateRepository.existsByDoador_Id(id);
+        if (!possuiHistorico) {
+            usuarioRepository.delete(usuario);
+            return;
+        }
+
+        anonimizar(usuario);
+        usuarioRepository.save(usuario);
+    }
+
+    private void anonimizar(Usuario usuario) {
+        String marcador = "excluido-" + usuario.getId();
+        usuario.setNome("Usuário excluído");
+        usuario.setCpf(marcador);
+        usuario.setEmail(marcador + "@ecociclo.invalid");
+        usuario.setTelefone(null);
+        usuario.setSenha(passwordEncoder.encode(UUID.randomUUID().toString()));
+        usuario.setDataExclusao(Instant.now());
+        if (usuario instanceof Coletor coletor) {
+            coletor.setAssociacao(null);
+        }
+        // Endereços usados em agendamentos ficam, pois o histórico aponta para eles.
+        new ArrayList<>(usuario.getEnderecos()).stream()
+                .filter(endereco -> !agendamentoRepository.existsByEndereco_Id(endereco.getId()))
+                .forEach(usuario::removerEndereco);
     }
 
     private RegraNegocioException telefoneDuplicado() {
