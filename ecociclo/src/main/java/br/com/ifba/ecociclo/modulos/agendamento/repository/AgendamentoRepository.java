@@ -25,6 +25,8 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, UUID> 
 
     boolean existsByEndereco_Id(UUID enderecoId);
 
+    long countByColetor_IdAndStatus(UUID coletorId, StatusAgendamento status);
+
     /** Usuário participa (como doador ou coletor) de algum agendamento com um dos status informados. */
     @Query("select count(a) > 0 from Agendamento a left join a.doador d left join a.coletor c "
             + "where (d.id = :usuarioId or c.id = :usuarioId) and a.status in :status")

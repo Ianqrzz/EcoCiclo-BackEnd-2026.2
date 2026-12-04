@@ -7,6 +7,7 @@ import br.com.ifba.ecociclo.modulos.administrador.repository.AdministradorReposi
 import br.com.ifba.ecociclo.modulos.agendamento.enums.StatusAgendamento;
 import br.com.ifba.ecociclo.modulos.agendamento.repository.AgendamentoRepository;
 import br.com.ifba.ecociclo.modulos.associacao.dto.response.AssociacaoResumoDTO;
+import br.com.ifba.ecociclo.modulos.avaliacao.repository.AvaliacaoRepository;
 import br.com.ifba.ecociclo.modulos.coletor.model.Coletor;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
 import br.com.ifba.ecociclo.modulos.doador.model.Doador;
@@ -43,6 +44,7 @@ public class UsuarioService {
     private final BCryptPasswordEncoder passwordEncoder;
     private final AgendamentoRepository agendamentoRepository;
     private final ResgateRepository resgateRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
 
     private static final List<StatusAgendamento> STATUS_EM_ABERTO =
             List.of(StatusAgendamento.PENDENTE, StatusAgendamento.CONFIRMADO);
@@ -157,6 +159,19 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
         return converterParaResponse(usuario);
+    }
+
+    /** Dados do usuário logado; para coletor, inclui as estatísticas do perfil. */
+    @Transactional(readOnly = true)
+    public UsuarioResponseDTO buscarPerfil(UUID id) {
+        UsuarioResponseDTO dto = buscarPorId(id);
+        if (dto.getPerfil() == br.com.ifba.ecociclo.modulos.usuario.enums.TipoPerfil.COLETOR) {
+            dto.setAvaliacaoMedia(avaliacaoRepository.mediaNotasDoColetor(id));
+            dto.setTotalAvaliacoes(avaliacaoRepository.countByAgendamento_Coletor_Id(id));
+            dto.setTotalColetasConcluidas(
+                    agendamentoRepository.countByColetor_IdAndStatus(id, StatusAgendamento.CONCLUIDO));
+        }
+        return dto;
     }
 
     @Transactional
@@ -275,6 +290,7 @@ public class UsuarioService {
                 .endereco(enderecoDto)
                 .enderecos(enderecosDto)
                 .associacao(associacaoDto)
+                .dataCriacao(usuario.getDataCriacao())
                 .build();
     }
 }
