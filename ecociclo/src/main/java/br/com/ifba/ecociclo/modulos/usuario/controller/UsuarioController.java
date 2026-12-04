@@ -14,7 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,19 +29,15 @@ public class UsuarioController {
     private final AuthenticationManager manager;
     private final TokenService tokenService;
 
-    // --- NOVO ENDPOINT DE LOGIN ---
+    // Credenciais inválidas são tratadas pelo GlobalExceptionHandler (401 em JSON).
     @PostMapping("/login")
-    public ResponseEntity<?> efetuarLogin(@Valid @RequestBody AutenticacaoDTO dados) {
-        try {
-            var authenticationToken = new UsernamePasswordAuthenticationToken(dados.email(), dados.senha());
-            var authentication = manager.authenticate(authenticationToken);
+    public ResponseEntity<TokenResponseDTO> efetuarLogin(@Valid @RequestBody AutenticacaoDTO dados) {
+        var authenticationToken = new UsernamePasswordAuthenticationToken(dados.email(), dados.senha());
+        var authentication = manager.authenticate(authenticationToken);
 
-            var tokenJWT = tokenService.gerarToken((Usuario) authentication.getPrincipal());
+        var tokenJWT = tokenService.gerarToken((Usuario) authentication.getPrincipal());
 
-            return ResponseEntity.ok(new TokenResponseDTO(tokenJWT));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email ou senha incorretos");
-        }
+        return ResponseEntity.ok(new TokenResponseDTO(tokenJWT));
     }
 
     @PostMapping
@@ -65,21 +61,10 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.buscarPorId(id));
     }
 
-
-
+    // Rotas autenticadas: sem token válido, o AuthenticationEntryPoint responde 401 antes de chegar aqui.
     @GetMapping("/me")
-    public ResponseEntity<?> obterUsuarioLogado() {
-        // Pega as informações do usuário que o Spring Security validou através do Token
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication != null && authentication.getPrincipal() instanceof Usuario) {
-            var usuarioLogado = (Usuario) authentication.getPrincipal();
-            // Usa o serviço que você já tem para buscar o usuário pelo ID e retornar como DTO
-            return ResponseEntity.ok(usuarioService.buscarPorId(usuarioLogado.getId()));
-        }
-
-        // Retorna 401 em vez de estourar Erro 500 no servidor
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Sessão inválida ou não autenticada.");
+    public ResponseEntity<UsuarioResponseDTO> obterUsuarioLogado(@AuthenticationPrincipal Usuario usuarioLogado) {
+        return ResponseEntity.ok(usuarioService.buscarPorId(usuarioLogado.getId()));
     }
 
     @PutMapping("/{id}")
