@@ -3,8 +3,11 @@ package br.com.ifba.ecociclo.modulos.agendamento.repository;
 import br.com.ifba.ecociclo.modulos.agendamento.model.Agendamento;
 import br.com.ifba.ecociclo.modulos.agendamento.enums.StatusAgendamento;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,4 +22,17 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, UUID> 
 
     // Encontra o agendamento ligado à doação.
     java.util.Optional<Agendamento> findByDoacao_Id(UUID doacaoId);
+
+    boolean existsByEndereco_Id(UUID enderecoId);
+
+    /** Usuário participa (como doador ou coletor) de algum agendamento com um dos status informados. */
+    @Query("select count(a) > 0 from Agendamento a left join a.doador d left join a.coletor c "
+            + "where (d.id = :usuarioId or c.id = :usuarioId) and a.status in :status")
+    boolean existeVinculoComStatus(@Param("usuarioId") UUID usuarioId,
+                                   @Param("status") Collection<StatusAgendamento> status);
+
+    /** Usuário participa (como doador ou coletor) de algum agendamento. */
+    @Query("select count(a) > 0 from Agendamento a left join a.doador d left join a.coletor c "
+            + "where d.id = :usuarioId or c.id = :usuarioId")
+    boolean existeVinculo(@Param("usuarioId") UUID usuarioId);
 }
