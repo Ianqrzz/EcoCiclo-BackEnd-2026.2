@@ -16,6 +16,8 @@ public abstract class Pessoa extends PersistenceEntity {
     @Column(nullable = false)
     private String nome;
 
+    // Salvo só com dígitos. Único entre as contas (NULL pode repetir).
+    @Column(unique = true)
     private String telefone;
 
     @Column(unique = true, nullable = false)

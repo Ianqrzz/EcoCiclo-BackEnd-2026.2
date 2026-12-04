@@ -49,7 +49,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ConflitoException.class)
     public ProblemDetail handleConflito(ConflitoException ex) {
-        return problem(HttpStatus.CONFLICT, "Conflito de estado", ex.getMessage());
+        ProblemDetail problem = problem(HttpStatus.CONFLICT, "Conflito de estado", ex.getMessage());
+        if (ex.getCodigo() != null) {
+            // Formato combinado com o front-end: { "erro": "CODIGO", "mensagem": "..." }
+            problem.setProperty("erro", ex.getCodigo());
+            problem.setProperty("mensagem", ex.getMessage());
+        }
+        return problem;
     }
 
     @ExceptionHandler(RegraNegocioException.class)

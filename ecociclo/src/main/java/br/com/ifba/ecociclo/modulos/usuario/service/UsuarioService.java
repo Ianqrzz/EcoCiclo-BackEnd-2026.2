@@ -7,8 +7,10 @@ import br.com.ifba.ecociclo.modulos.coletor.model.Coletor;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
 import br.com.ifba.ecociclo.modulos.doador.model.Doador;
 import br.com.ifba.ecociclo.modulos.doador.repository.DoadorRepository;
+import br.com.ifba.ecociclo.infraestructure.exception.ConflitoException;
 import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.CadastroRequestDTO;
+import br.com.ifba.ecociclo.modulos.usuario.dto.request.TelefoneRegras;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.UsuarioUpdateRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.response.UsuarioResponseDTO;
 import br.com.ifba.ecociclo.modulos.usuario.model.Usuario;
@@ -30,6 +32,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UsuarioService {
 
+    static final String TELEFONE_DUPLICADO = "TELEFONE_DUPLICADO";
+    static final String MENSAGEM_TELEFONE_DUPLICADO = "Este telefone já está em uso por outra conta.";
+
     private final DoadorRepository doadorRepository;
     private final ColetorRepository coletorRepository;
     private final AdministradorRepository administradorRepository;
@@ -42,6 +47,11 @@ public class UsuarioService {
         if (dto.perfil() == br.com.ifba.ecociclo.modulos.usuario.enums.TipoPerfil.ADMINISTRADOR) {
             SecurityActor.requireAdmin();
         }
+        String telefone = TelefoneRegras.normalizar(dto.telefone());
+        if (telefone != null && usuarioRepository.existsByTelefone(telefone)) {
+            throw new ConflitoException(TELEFONE_DUPLICADO, MENSAGEM_TELEFONE_DUPLICADO);
+        }
+
         String senhaCriptografada = passwordEncoder.encode(dto.senha());
         Usuario usuarioSalvo;
 
@@ -50,7 +60,7 @@ public class UsuarioService {
                 Doador doador = Doador.builder()
                         .nome(dto.nome())
                         .cpf(dto.cpf())
-                        .telefone(dto.telefone())
+                        .telefone(telefone)
                         .email(dto.email())
                         .senha(senhaCriptografada)
                         .perfil(dto.perfil())
@@ -64,7 +74,7 @@ public class UsuarioService {
                 Coletor coletor = Coletor.builder()
                         .nome(dto.nome())
                         .cpf(dto.cpf())
-                        .telefone(dto.telefone())
+                        .telefone(telefone)
                         .email(dto.email())
                         .senha(senhaCriptografada)
                         .perfil(dto.perfil())
@@ -77,7 +87,7 @@ public class UsuarioService {
                 Administrador admin = Administrador.builder()
                         .nome(dto.nome())
                         .cpf(dto.cpf())
-                        .telefone(dto.telefone())
+                        .telefone(telefone)
                         .email(dto.email())
                         .senha(senhaCriptografada)
                         .perfil(dto.perfil())
@@ -153,7 +163,12 @@ public class UsuarioService {
             usuario.setNome(dto.nome());
         }
         if (dto.telefone() != null && !dto.telefone().isBlank()) {
-            usuario.setTelefone(dto.telefone());
+            String telefone = TelefoneRegras.normalizar(dto.telefone());
+            // A própria conta pode manter o seu telefone.
+            if (usuarioRepository.existsByTelefoneAndIdNot(telefone, id)) {
+                throw new ConflitoException(TELEFONE_DUPLICADO, MENSAGEM_TELEFONE_DUPLICADO);
+            }
+            usuario.setTelefone(telefone);
         }
 
         return converterParaResponse(usuarioRepository.save(usuario));
