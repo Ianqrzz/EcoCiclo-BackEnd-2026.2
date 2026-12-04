@@ -6,6 +6,7 @@ import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioExceptionHandl
 import br.com.ifba.ecociclo.infraestructure.validation.TelefoneValidator;
 import br.com.ifba.ecociclo.modulos.administrador.repository.AdministradorRepository;
 import br.com.ifba.ecociclo.modulos.agendamento.repository.AgendamentoRepository;
+import br.com.ifba.ecociclo.modulos.avaliacao.repository.AvaliacaoRepository;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
 import br.com.ifba.ecociclo.modulos.doador.model.Doador;
 import br.com.ifba.ecociclo.modulos.doador.repository.DoadorRepository;
@@ -47,7 +48,8 @@ class UsuarioTelefoneTest {
         doadores = mock(DoadorRepository.class);
         service = new UsuarioService(doadores, mock(ColetorRepository.class),
                 mock(AdministradorRepository.class), usuarios, mock(BCryptPasswordEncoder.class),
-                mock(AgendamentoRepository.class), mock(ResgateRepository.class));
+                mock(AgendamentoRepository.class), mock(ResgateRepository.class),
+                mock(AvaliacaoRepository.class));
 
         usuario = Doador.builder().nome("Ana").telefone("74999990000").email("ana@x.com")
                 .senha("x").cpf("1").perfil(TipoPerfil.DOADOR).build();

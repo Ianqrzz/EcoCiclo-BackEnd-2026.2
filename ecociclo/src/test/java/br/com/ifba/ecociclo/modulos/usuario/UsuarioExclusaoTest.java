@@ -3,6 +3,7 @@ package br.com.ifba.ecociclo.modulos.usuario;
 import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
 import br.com.ifba.ecociclo.modulos.administrador.repository.AdministradorRepository;
 import br.com.ifba.ecociclo.modulos.agendamento.repository.AgendamentoRepository;
+import br.com.ifba.ecociclo.modulos.avaliacao.repository.AvaliacaoRepository;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
 import br.com.ifba.ecociclo.modulos.doador.model.Doador;
 import br.com.ifba.ecociclo.modulos.doador.repository.DoadorRepository;
@@ -48,7 +49,8 @@ class UsuarioExclusaoTest {
         BCryptPasswordEncoder encoder = mock(BCryptPasswordEncoder.class);
         when(encoder.encode(any())).thenReturn("hash-aleatorio");
         service = new UsuarioService(mock(DoadorRepository.class), mock(ColetorRepository.class),
-                mock(AdministradorRepository.class), usuarios, encoder, agendamentos, resgates);
+                mock(AdministradorRepository.class), usuarios, encoder, agendamentos, resgates,
+                mock(AvaliacaoRepository.class));
 
         usuario = Doador.builder().id(id).nome("Ana").cpf("12345678900").telefone("74999990000")
                 .email("ana@x.com").senha("x").perfil(TipoPerfil.DOADOR).build();
