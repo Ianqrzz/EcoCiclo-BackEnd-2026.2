@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -59,6 +60,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleArgumentoInvalido(IllegalArgumentException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Argumento inválido", ex.getMessage());
+    }
+
+    /**
+     * Credenciais inválidas no login. Não diferencia e-mail inexistente de senha errada.
+     */
+    @ExceptionHandler(BadCredentialsException.class)
+    public ProblemDetail handleCredenciaisInvalidas(BadCredentialsException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, "Credenciais inválidas", "Email ou senha incorretos.");
     }
 
     /**
