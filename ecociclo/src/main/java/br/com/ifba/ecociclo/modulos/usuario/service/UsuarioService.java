@@ -1,5 +1,7 @@
 package br.com.ifba.ecociclo.modulos.usuario.service;
 
+import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
+import br.com.ifba.ecociclo.infraestructure.validation.TelefoneValidator;
 import br.com.ifba.ecociclo.modulos.administrador.model.Administrador;
 import br.com.ifba.ecociclo.modulos.administrador.repository.AdministradorRepository;
 import br.com.ifba.ecociclo.modulos.associacao.dto.response.AssociacaoResumoDTO;
@@ -41,6 +43,10 @@ public class UsuarioService {
         if (dto.perfil() == br.com.ifba.ecociclo.modulos.usuario.enums.TipoPerfil.ADMINISTRADOR) {
             SecurityActor.requireAdmin();
         }
+        String telefone = TelefoneValidator.normalizar(dto.telefone());
+        if (telefone != null && usuarioRepository.existsByTelefone(telefone)) {
+            throw telefoneDuplicado();
+        }
         String senhaCriptografada = passwordEncoder.encode(dto.senha());
         Usuario usuarioSalvo;
 
@@ -49,7 +55,7 @@ public class UsuarioService {
                 Doador doador = Doador.builder()
                         .nome(dto.nome())
                         .cpf(dto.cpf())
-                        .telefone(dto.telefone())
+                        .telefone(telefone)
                         .email(dto.email())
                         .senha(senhaCriptografada)
                         .perfil(dto.perfil())
@@ -63,7 +69,7 @@ public class UsuarioService {
                 Coletor coletor = Coletor.builder()
                         .nome(dto.nome())
                         .cpf(dto.cpf())
-                        .telefone(dto.telefone())
+                        .telefone(telefone)
                         .email(dto.email())
                         .senha(senhaCriptografada)
                         .perfil(dto.perfil())
@@ -76,7 +82,7 @@ public class UsuarioService {
                 Administrador admin = Administrador.builder()
                         .nome(dto.nome())
                         .cpf(dto.cpf())
-                        .telefone(dto.telefone())
+                        .telefone(telefone)
                         .email(dto.email())
                         .senha(senhaCriptografada)
                         .perfil(dto.perfil())
@@ -149,10 +155,14 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
 
         if (dto.nome() != null && !dto.nome().isBlank()) {
-            usuario.setNome(dto.nome());
+            usuario.setNome(dto.nome().trim());
         }
-        if (dto.telefone() != null && !dto.telefone().isBlank()) {
-            usuario.setTelefone(dto.telefone());
+        String telefone = TelefoneValidator.normalizar(dto.telefone());
+        if (telefone != null) {
+            if (usuarioRepository.existsByTelefoneAndIdNot(telefone, id)) {
+                throw telefoneDuplicado();
+            }
+            usuario.setTelefone(telefone);
         }
 
         return converterParaResponse(usuarioRepository.save(usuario));
@@ -165,6 +175,10 @@ public class UsuarioService {
             throw new RuntimeException("Usuário não encontrado.");
         }
         usuarioRepository.deleteById(id);
+    }
+
+    private RegraNegocioException telefoneDuplicado() {
+        return RegraNegocioException.conflito("TELEFONE_DUPLICADO", "Este telefone já está em uso por outra conta.");
     }
 
     public UsuarioResponseDTO converterParaResponse(Usuario usuario) {
