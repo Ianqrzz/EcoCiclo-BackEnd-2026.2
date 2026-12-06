@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import br.com.ifba.ecociclo.modulos.agendamento.enums.StatusAgendamento;
 import br.com.ifba.ecociclo.modulos.doacao.dto.response.DoacaoResponseDTO;
+import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
 
 public record AgendamentoResponseDTO(
         UUID id,
@@ -16,4 +17,5 @@ public record AgendamentoResponseDTO(
         UUID doadorId,
         UUID coletorId,
         UUID enderecoId,
-        DoacaoResponseDTO doacao) {}
+        DoacaoResponseDTO doacao,
+        EnderecoResponseDTO endereco) {}
