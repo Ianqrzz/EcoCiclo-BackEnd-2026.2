@@ -68,6 +68,40 @@ S1-01 ──▶ S1-02 ──▶ S1-04 (migração) ──┬──▶ S1-05 ─�
 
 _Adicionar aqui as tarefas das próximas sprints conforme o planejamento estratégico, seguindo o mesmo formato._
 
+## Pedidos do front-end
+
+Funcionalidades e correções pedidas pela equipe do front-end para continuar os testes de integração. Label no GitHub: `origem:frontend`.
+
+> **Decisão necessária antes de FE-01 e FE-05:** o front espera erros no formato `{ "erro": "CODIGO", "mensagem": "..." }`, enquanto a #29 propõe `ProblemDetail`. Definir um formato único (ex.: `ProblemDetail` com as propriedades `erro` e `mensagem`) e avisar o front.
+
+### Bloqueiam o front
+
+| ID | Tarefa | Tipo de manutenção | Responsável | Issue | Status |
+|---|---|---|---|---|---|
+| FE-01 | Telefone único no cadastro e na edição (409 `TELEFONE_DUPLICADO`); validar nome (mín. 2) e telefone (10 ou 11 dígitos) no `PUT /api/usuarios/{id}` | corretiva | | [#44](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/44) | ⬜ |
+| FE-02 | Campos `nome`, `numero` e `complemento` no endereço (entidade e DTOs) | perfectiva | | [#45](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/45) | ⬜ |
+| FE-03 | `PUT /api/agendamentos/{id}/recusar`: a coleta some de `/pendentes` só para o coletor que recusou | perfectiva | | [#46](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/46) | ⬜ |
+| FE-04 | Validação de coletores pelo administrador: status `PENDENTE`/`APROVADO`/`RECUSADO`, listagem por status, aprovar e recusar | perfectiva | | [#47](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/47) | ⬜ |
+| FE-05 | Exclusão de conta: 409 `COLETAS_PENDENTES` com agendamentos ativos; exclusão lógica/anonimização com histórico | perfectiva | | [#48](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/48) | ⬜ |
+| FE-06 | `GET /api/usuarios/me`: `dataCriacao` e, para coletor, `avaliacaoMedia`, `totalAvaliacoes`, `totalColetasConcluidas` | perfectiva | | [#49](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/49) | ⬜ |
+| FE-07 | Recuperação de senha por e-mail (`recuperar-senha` e `redefinir-senha`); depende de definir o serviço de e-mail | perfectiva | | [#50](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/50) | ⬜ |
+
+### Já atendido
+
+| Pedido | Onde |
+|---|---|
+| `PUT` e `DELETE /api/usuarios/{id}` só para a própria conta (403 para outro id) | #38 (`SecurityActor.requireSelfOrAdmin`). Falta o front confirmar o 403. |
+
+### Para depois (não bloqueiam; o front tem alternativa)
+
+Ainda sem issue. Abrir quando entrarem em uma sprint.
+
+| ID | Tarefa | Status |
+|---|---|---|
+| FE-08 | Alterar senha logado: `PUT /api/usuarios/me/senha` com `senhaAtual` e `novaSenha` | ⬜ |
+| FE-09 | Preferência de notificações: `PATCH /api/usuarios/me/notificacoes` e campo `notificacoesAtivas` no `/me` | ⬜ |
+| FE-10 | Foto de perfil: campo `avatarUrl` no usuário | ⬜ |
+
 ## Itens sem sprint definida
 
 Achados registrados fora do escopo atual. Devem virar issue com a label `precisa-revisao`.

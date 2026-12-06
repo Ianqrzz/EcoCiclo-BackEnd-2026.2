@@ -4,6 +4,7 @@ import br.com.ifba.ecociclo.modulos.resgate.dto.response.ResgateResponseDTO;
 import br.com.ifba.ecociclo.modulos.resgate.enums.StatusResgate;
 import br.com.ifba.ecociclo.modulos.resgate.model.Resgate;
 import br.com.ifba.ecociclo.modulos.resgate.repository.ResgateRepository;
+import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.ecociclo.infraestructure.security.SecurityActor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class ResgateService {
     @Transactional(readOnly = true)
     public ResgateResponseDTO buscarPorId(UUID id) {
         Resgate resgate = resgateRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Resgate não encontrado com o ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Resgate não encontrado com o ID: " + id));
         SecurityActor.requireSelfOrAdmin(resgate.getDoador().getId());
         return mapToResponse(resgate);
     }

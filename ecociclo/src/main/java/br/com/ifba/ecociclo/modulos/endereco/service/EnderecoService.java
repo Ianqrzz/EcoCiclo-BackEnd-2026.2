@@ -6,6 +6,8 @@ import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
 import br.com.ifba.ecociclo.modulos.endereco.repository.EnderecoRepository;
 import br.com.ifba.ecociclo.modulos.usuario.model.Usuario;
 import br.com.ifba.ecociclo.modulos.usuario.repository.UsuarioRepository;
+import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
+import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
 import br.com.ifba.ecociclo.infraestructure.security.SecurityActor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,11 +30,11 @@ public class EnderecoService {
         Endereco endereco = dto.paraEntidade();
 
         if (dto.usuarioId() == null) {
-            throw new RuntimeException("usuarioId é obrigatório para vincular o endereço ao perfil.");
+            throw new RegraNegocioException("usuarioId é obrigatório para vincular o endereço ao perfil.");
         }
 
         Usuario usuario = usuarioRepository.findById(dto.usuarioId())
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
         usuario.adicionarEndereco(endereco);
         endereco = enderecoRepository.save(endereco);
         return mapToResponse(endereco);
@@ -49,7 +51,7 @@ public class EnderecoService {
     @Transactional(readOnly = true)
     public EnderecoResponseDTO buscarPorId(UUID id) {
         Endereco endereco = enderecoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Endereço não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Endereço não encontrado."));
         SecurityActor.requireSelfOrAdmin(endereco.getUsuario() == null ? null : endereco.getUsuario().getId());
         return mapToResponse(endereco);
     }
@@ -57,7 +59,7 @@ public class EnderecoService {
     @Transactional
     public EnderecoResponseDTO atualizar(UUID id, EnderecoRequestDTO dto) {
         Endereco endereco = enderecoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Endereço não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Endereço não encontrado."));
         SecurityActor.requireSelfOrAdmin(endereco.getUsuario() == null ? null : endereco.getUsuario().getId());
 
         if (dto.nome() != null && !dto.nome().isBlank()) endereco.setNome(dto.nome());
@@ -75,7 +77,7 @@ public class EnderecoService {
     @Transactional
     public void deletar(UUID id) {
         Endereco endereco = enderecoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Endereço não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Endereço não encontrado."));
         SecurityActor.requireSelfOrAdmin(endereco.getUsuario() == null ? null : endereco.getUsuario().getId());
         enderecoRepository.delete(endereco);
     }

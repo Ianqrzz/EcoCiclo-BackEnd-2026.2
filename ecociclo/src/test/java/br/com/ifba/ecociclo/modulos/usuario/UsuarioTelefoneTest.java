@@ -1,8 +1,7 @@
 package br.com.ifba.ecociclo.modulos.usuario;
 
-import br.com.ifba.ecociclo.infraestructure.exception.ErroResponseDTO;
+import br.com.ifba.ecociclo.infraestructure.exception.GlobalExceptionHandler;
 import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
-import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioExceptionHandler;
 import br.com.ifba.ecociclo.infraestructure.validation.TelefoneValidator;
 import br.com.ifba.ecociclo.modulos.administrador.repository.AdministradorRepository;
 import br.com.ifba.ecociclo.modulos.agendamento.repository.AgendamentoRepository;
@@ -136,11 +135,11 @@ class UsuarioTelefoneTest {
 
     @Test
     void handlerDevolveErroEMensagem() {
-        var resposta = new RegraNegocioExceptionHandler().tratar(
+        var resposta = new GlobalExceptionHandler().handleRegraNegocio(
                 RegraNegocioException.conflito("TELEFONE_DUPLICADO", "Este telefone já está em uso por outra conta."));
 
-        assertEquals(HttpStatus.CONFLICT, resposta.getStatusCode());
-        assertEquals(new ErroResponseDTO("TELEFONE_DUPLICADO", "Este telefone já está em uso por outra conta."),
-                resposta.getBody());
+        assertEquals(HttpStatus.CONFLICT.value(), resposta.getStatus());
+        assertEquals("TELEFONE_DUPLICADO", resposta.getProperties().get("erro"));
+        assertEquals("Este telefone já está em uso por outra conta.", resposta.getProperties().get("mensagem"));
     }
 }
