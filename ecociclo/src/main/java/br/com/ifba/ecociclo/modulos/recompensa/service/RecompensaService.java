@@ -1,6 +1,9 @@
 package br.com.ifba.ecociclo.modulos.recompensa.service;
 
 import br.com.ifba.ecociclo.modulos.doador.model.Doador;
+import br.com.ifba.ecociclo.infraestructure.exception.ConflitoException;
+import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
+import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
 import br.com.ifba.ecociclo.infraestructure.security.SecurityActor;
 import br.com.ifba.ecociclo.modulos.doador.repository.DoadorRepository;
 import br.com.ifba.ecociclo.modulos.recompensa.dto.request.RecompensaRequestDTO;
@@ -56,7 +59,7 @@ public class RecompensaService {
     @Transactional(readOnly = true)
     public RecompensaResponseDTO buscarPorId(UUID id) {
         Recompensa recompensa = recompensaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Recompensa não encontrada com o ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Recompensa não encontrada com o ID: " + id));
         return mapToResponse(recompensa);
     }
 
@@ -64,14 +67,14 @@ public class RecompensaService {
     public RecompensaResponseDTO atualizar(UUID id, RecompensaRequestDTO dto) {
         SecurityActor.requireAdmin();
         Recompensa recompensa = recompensaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Recompensa não encontrada com o ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Recompensa não encontrada com o ID: " + id));
 
         if (dto.nome() != null && !dto.nome().isBlank()) {
             recompensa.setNome(dto.nome().trim());
         }
         if (dto.quantidade() != null) {
             if (dto.quantidade() < recompensa.getBloqueado()) {
-                throw new RuntimeException("A quantidade não pode ser menor que o número de recompensas bloqueadas.");
+                throw new RegraNegocioException("A quantidade não pode ser menor que o número de recompensas bloqueadas.");
             }
             recompensa.setQuantidade(dto.quantidade());
         }
@@ -83,7 +86,7 @@ public class RecompensaService {
         }
         if (dto.custoPontos() != null) {
             if (dto.custoPontos() <= 0) {
-                throw new RuntimeException("O custo em pontos deve ser maior que zero.");
+                throw new RegraNegocioException("O custo em pontos deve ser maior que zero.");
             }
             recompensa.setCustoPontos(dto.custoPontos());
         }
@@ -96,13 +99,13 @@ public class RecompensaService {
     public void deletar(UUID id) {
         SecurityActor.requireAdmin();
         Recompensa recompensa = recompensaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Recompensa não encontrada com o ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Recompensa não encontrada com o ID: " + id));
 
         if (resgateRepository.existsByRecompensaId(id)) {
-            throw new RuntimeException("Não é possível excluir uma recompensa que já possui resgates vinculados.");
+            throw new ConflitoException("Não é possível excluir uma recompensa que já possui resgates vinculados.");
         }
         if (recompensa.getBloqueado() > 0) {
-            throw new RuntimeException("Não é possível excluir uma recompensa com unidades bloqueadas.");
+            throw new ConflitoException("Não é possível excluir uma recompensa com unidades bloqueadas.");
         }
 
         recompensaRepository.delete(recompensa);
@@ -116,16 +119,16 @@ public class RecompensaService {
             throw new org.springframework.security.access.AccessDeniedException("Somente doadores podem resgatar recompensas.");
         }
         Recompensa recompensa = recompensaRepository.findById(recompensaId)
-                .orElseThrow(() -> new RuntimeException("Recompensa não encontrada com o ID: " + recompensaId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Recompensa não encontrada com o ID: " + recompensaId));
         Doador doador = doadorRepository.findById(doadorId)
-                .orElseThrow(() -> new RuntimeException("Doador não encontrado com o ID: " + doadorId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Doador não encontrado com o ID: " + doadorId));
 
         int quantidadeDisponivel = recompensa.getQuantidade() - recompensa.getBloqueado();
         if (quantidadeDisponivel <= 0) {
-            throw new RuntimeException("Não há unidades disponíveis desta recompensa.");
+            throw new ConflitoException("Não há unidades disponíveis desta recompensa.");
         }
         if (doador.getPontuacao() < recompensa.getCustoPontos()) {
-            throw new RuntimeException("O doador não possui pontos suficientes para resgatar esta recompensa.");
+            throw new RegraNegocioException("O doador não possui pontos suficientes para resgatar esta recompensa.");
         }
 
         doador.setPontuacao(doador.getPontuacao() - recompensa.getCustoPontos());
@@ -150,19 +153,19 @@ public class RecompensaService {
     @Transactional
     public ResgateResponseDTO confirmarRetirada(UUID resgateId) {
         Resgate resgate = resgateRepository.findById(resgateId)
-                .orElseThrow(() -> new RuntimeException("Resgate não encontrado com o ID: " + resgateId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Resgate não encontrado com o ID: " + resgateId));
         SecurityActor.requireAdmin();
 
         if (resgate.getStatus() != StatusResgate.PENDENTE) {
-            throw new RuntimeException("Só é possível confirmar retiradas de resgates pendentes.");
+            throw new ConflitoException("Só é possível confirmar retiradas de resgates pendentes.");
         }
 
         Recompensa recompensa = resgate.getRecompensa();
         if (recompensa.getBloqueado() <= 0) {
-            throw new RuntimeException("A recompensa está em um estado inconsistente: não há unidades bloqueadas.");
+            throw new ConflitoException("A recompensa está em um estado inconsistente: não há unidades bloqueadas.");
         }
         if (recompensa.getQuantidade() <= 0) {
-            throw new RuntimeException("A recompensa está sem estoque para concluir a retirada.");
+            throw new ConflitoException("A recompensa está sem estoque para concluir a retirada.");
         }
 
         recompensa.setBloqueado(recompensa.getBloqueado() - 1);
@@ -179,13 +182,13 @@ public class RecompensaService {
 
     private void validarCamposObrigatorios(String nome, Integer quantidade, Double custoPontos) {
         if (nome == null || nome.isBlank()) {
-            throw new RuntimeException("O nome da recompensa é obrigatório.");
+            throw new RegraNegocioException("O nome da recompensa é obrigatório.");
         }
         if (quantidade == null || quantidade < 0) {
-            throw new RuntimeException("A quantidade da recompensa deve ser maior ou igual a zero.");
+            throw new RegraNegocioException("A quantidade da recompensa deve ser maior ou igual a zero.");
         }
         if (custoPontos == null || custoPontos <= 0) {
-            throw new RuntimeException("O custo em pontos deve ser maior que zero.");
+            throw new RegraNegocioException("O custo em pontos deve ser maior que zero.");
         }
     }
 
