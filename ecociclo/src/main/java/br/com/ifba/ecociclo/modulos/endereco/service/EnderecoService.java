@@ -27,13 +27,7 @@ public class EnderecoService {
     @Transactional
     public EnderecoResponseDTO salvar(EnderecoRequestDTO dto) {
         SecurityActor.requireSelfOrAdmin(dto.usuarioId());
-        Endereco endereco = Endereco.builder()
-                .logradouro(dto.logradouro())
-                .bairro(dto.bairro())
-                .cidade(dto.cidade())
-                .estado(dto.estado())
-                .cep(dto.cep())
-                .build();
+        Endereco endereco = dto.paraEntidade();
 
         if (dto.usuarioId() == null) {
             throw new RegraNegocioException("usuarioId é obrigatório para vincular o endereço ao perfil.");
@@ -68,7 +62,10 @@ public class EnderecoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Endereço não encontrado."));
         SecurityActor.requireSelfOrAdmin(endereco.getUsuario() == null ? null : endereco.getUsuario().getId());
 
+        if (dto.nome() != null && !dto.nome().isBlank()) endereco.setNome(dto.nome());
         if (dto.logradouro() != null && !dto.logradouro().isBlank()) endereco.setLogradouro(dto.logradouro());
+        if (dto.numero() != null && !dto.numero().isBlank()) endereco.setNumero(dto.numero());
+        if (dto.complemento() != null && !dto.complemento().isBlank()) endereco.setComplemento(dto.complemento());
         if (dto.bairro() != null && !dto.bairro().isBlank()) endereco.setBairro(dto.bairro());
         if (dto.cidade() != null && !dto.cidade().isBlank()) endereco.setCidade(dto.cidade());
         if (dto.estado() != null && !dto.estado().isBlank()) endereco.setEstado(dto.estado());
@@ -86,14 +83,6 @@ public class EnderecoService {
     }
 
     private EnderecoResponseDTO mapToResponse(Endereco endereco) {
-        return EnderecoResponseDTO.builder()
-                .id(endereco.getId())
-                .logradouro(endereco.getLogradouro())
-                .bairro(endereco.getBairro())
-                .cidade(endereco.getCidade())
-                .estado(endereco.getEstado())
-                .cep(endereco.getCep())
-                .usuarioId(endereco.getUsuario() != null ? endereco.getUsuario().getId() : null)
-                .build();
+        return EnderecoResponseDTO.de(endereco);
     }
 }
