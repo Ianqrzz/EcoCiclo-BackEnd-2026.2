@@ -12,6 +12,7 @@ import br.com.ifba.ecociclo.modulos.coletor.model.Coletor;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
 import br.com.ifba.ecociclo.modulos.doador.model.Doador;
 import br.com.ifba.ecociclo.modulos.doador.repository.DoadorRepository;
+import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.ecociclo.modulos.resgate.repository.ResgateRepository;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.CadastroRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.UsuarioUpdateRequestDTO;
@@ -126,7 +127,7 @@ public class UsuarioService {
     public UsuarioResponseDTO adicionarEndereco(UUID usuarioId, EnderecoRequestDTO enderecoDto) {
         SecurityActor.requireSelfOrAdmin(usuarioId);
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
 
         if (enderecoDto == null) {
             throw new IllegalArgumentException("Os dados do endereço são obrigatórios.");
@@ -157,7 +158,7 @@ public class UsuarioService {
     public UsuarioResponseDTO buscarPorId(UUID id) {
         SecurityActor.requireSelfOrAdmin(id);
         Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
         return converterParaResponse(usuario);
     }
 
@@ -178,7 +179,7 @@ public class UsuarioService {
     public UsuarioResponseDTO atualizar(UUID id, UsuarioUpdateRequestDTO dto) {
         SecurityActor.requireSelfOrAdmin(id);
         Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
 
         if (dto.nome() != null && !dto.nome().isBlank()) {
             usuario.setNome(dto.nome().trim());
@@ -203,7 +204,7 @@ public class UsuarioService {
         SecurityActor.requireSelfOrAdmin(id);
         Usuario usuario = usuarioRepository.findById(id)
                 .filter(u -> !u.isExcluido())
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
 
         if (agendamentoRepository.existeVinculoComStatus(id, STATUS_EM_ABERTO)) {
             throw RegraNegocioException.conflito("COLETAS_PENDENTES",

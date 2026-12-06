@@ -6,6 +6,9 @@ import br.com.ifba.ecociclo.modulos.avaliacao.dto.request.AvaliacaoRequestDTO;
 import br.com.ifba.ecociclo.modulos.avaliacao.dto.response.AvaliacaoResponseDTO;
 import br.com.ifba.ecociclo.modulos.avaliacao.model.Avaliacao;
 import br.com.ifba.ecociclo.modulos.avaliacao.repository.AvaliacaoRepository;
+import br.com.ifba.ecociclo.infraestructure.exception.ConflitoException;
+import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
+import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +33,7 @@ public class AvaliacaoService {
         validarAgendamentoComColetor(agendamento);
 
         if (avaliacaoRepository.existsByAgendamento_Id(dto.agendamentoId())) {
-            throw new RuntimeException("Já existe uma avaliação para este agendamento.");
+            throw new ConflitoException("Já existe uma avaliação para este agendamento.");
         }
 
         Avaliacao avaliacao = Avaliacao.builder()
@@ -70,7 +73,7 @@ public class AvaliacaoService {
             Agendamento agendamento = buscarAgendamento(dto.agendamentoId());
             validarAgendamentoComColetor(agendamento);
             if (avaliacaoRepository.existsByAgendamento_Id(dto.agendamentoId())) {
-                throw new RuntimeException("Já existe uma avaliação para este agendamento.");
+                throw new ConflitoException("Já existe uma avaliação para este agendamento.");
             }
             avaliacao.setAgendamento(agendamento);
         }
@@ -81,36 +84,36 @@ public class AvaliacaoService {
     @Transactional
     public void deletar(UUID id) {
         if (!avaliacaoRepository.existsById(id)) {
-            throw new RuntimeException("Avaliação não encontrada.");
+            throw new RecursoNaoEncontradoException("Avaliação não encontrada.");
         }
         avaliacaoRepository.deleteById(id);
     }
 
     private Avaliacao buscarEntidadePorId(UUID id) {
         return avaliacaoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Avaliação não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Avaliação não encontrada."));
     }
 
     private Agendamento buscarAgendamento(UUID agendamentoId) {
         if (agendamentoId == null) {
-            throw new RuntimeException("Agendamento não informado.");
+            throw new RegraNegocioException("Agendamento não informado.");
         }
         return agendamentoRepository.findById(agendamentoId)
-                .orElseThrow(() -> new RuntimeException("Agendamento não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Agendamento não encontrado."));
     }
 
     private void validarAgendamentoComColetor(Agendamento agendamento) {
         if (agendamento.getDoador() == null) {
-            throw new RuntimeException("O agendamento não possui doador vinculado.");
+            throw new RegraNegocioException("O agendamento não possui doador vinculado.");
         }
         if (agendamento.getColetor() == null) {
-            throw new RuntimeException("Só é possível avaliar um coletor após o agendamento ter um coletor vinculado.");
+            throw new RegraNegocioException("Só é possível avaliar um coletor após o agendamento ter um coletor vinculado.");
         }
     }
 
     private void validarNota(Integer nota) {
         if (nota == null || nota < 1 || nota > 5) {
-            throw new RuntimeException("A nota deve estar entre 1 e 5.");
+            throw new RegraNegocioException("A nota deve estar entre 1 e 5.");
         }
     }
 
