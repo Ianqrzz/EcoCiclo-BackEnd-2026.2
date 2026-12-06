@@ -37,6 +37,10 @@ public abstract class Usuario extends Pessoa implements UserDetails, java.io.Ser
     @Column(nullable = false)
     private TipoPerfil perfil;
 
+    /** Momento do cadastro (UTC). Nulo em contas antigas. */
+    @Column(updatable = false)
+    private Instant dataCriacao;
+
     /** Preenchida quando a conta é excluída com histórico (dados anonimizados). */
     private Instant dataExclusao;
 
@@ -104,6 +108,13 @@ public abstract class Usuario extends Pessoa implements UserDetails, java.io.Ser
     @Override
     public boolean isEnabled() {
         return !isExcluido();
+    }
+
+    @PrePersist
+    void registrarDataCriacao() {
+        if (dataCriacao == null) {
+            dataCriacao = Instant.now();
+        }
     }
 
     public boolean isExcluido() {
