@@ -167,7 +167,8 @@ class ResourceAuthorizationTest {
         UsuarioRepository usuarios = mock(UsuarioRepository.class);
         UsuarioService service = new UsuarioService(
                 mock(DoadorRepository.class), mock(ColetorRepository.class), mock(AdministradorRepository.class),
-                usuarios, mock(BCryptPasswordEncoder.class));
+                usuarios, mock(BCryptPasswordEncoder.class), mock(AgendamentoRepository.class),
+                mock(ResgateRepository.class), mock(br.com.ifba.ecociclo.modulos.avaliacao.repository.AvaliacaoRepository.class));
 
         assertThrows(AccessDeniedException.class, () -> service.salvar(new CadastroRequestDTO(
                 "Admin", "123", "123", "admin@example.com", "senha1234", TipoPerfil.ADMINISTRADOR, null)));
@@ -237,7 +238,8 @@ class ResourceAuthorizationTest {
         when(usuarios.existsById(ownerId)).thenReturn(true);
         UsuarioService usuarioService = new UsuarioService(
                 mock(DoadorRepository.class), mock(ColetorRepository.class), mock(AdministradorRepository.class),
-                usuarios, mock(BCryptPasswordEncoder.class));
+                usuarios, mock(BCryptPasswordEncoder.class), mock(AgendamentoRepository.class),
+                mock(ResgateRepository.class), mock(br.com.ifba.ecociclo.modulos.avaliacao.repository.AvaliacaoRepository.class));
         usuarioService.listarTodos();
         usuarioService.buscarPorId(ownerId);
         usuarioService.atualizar(ownerId, new UsuarioUpdateRequestDTO("Doador", "123"));
