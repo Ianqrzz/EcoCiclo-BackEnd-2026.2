@@ -79,6 +79,7 @@ public class AssociacaoService {
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarColetores() {
         return coletorRepository.findAll().stream()
+                .filter(coletor -> !coletor.isExcluido())
                 .map(usuarioService::converterParaResponse)
                 .collect(Collectors.toList());
     }
@@ -121,37 +122,15 @@ public class AssociacaoService {
             return;
         }
 
-        associacao.getEndereco().setLogradouro(dto.endereco().logradouro());
-        associacao.getEndereco().setBairro(dto.endereco().bairro());
-        associacao.getEndereco().setCidade(dto.endereco().cidade());
-        associacao.getEndereco().setEstado(dto.endereco().estado());
-        associacao.getEndereco().setCep(dto.endereco().cep());
+        dto.endereco().copiarPara(associacao.getEndereco());
     }
 
     private Endereco novoEndereco(br.com.ifba.ecociclo.modulos.endereco.dto.request.EnderecoRequestDTO dto) {
-        Endereco endereco = new Endereco();
-        endereco.setLogradouro(dto.logradouro());
-        endereco.setBairro(dto.bairro());
-        endereco.setCidade(dto.cidade());
-        endereco.setEstado(dto.estado());
-        endereco.setCep(dto.cep());
-        return endereco;
+        return dto.paraEntidade();
     }
 
     private AssociacaoResponseDTO toResponse(Associacao associacao) {
-        EnderecoResponseDTO enderecoDto = null;
-        if (associacao.getEndereco() != null) {
-            Endereco e = associacao.getEndereco();
-            enderecoDto = new EnderecoResponseDTO(
-                    e.getId(),
-                    e.getLogradouro(),
-                    e.getBairro(),
-                    e.getCidade(),
-                    e.getEstado(),
-                    e.getCep(),
-                    e.getUsuario() != null ? e.getUsuario().getId() : null
-            );
-        }
+        EnderecoResponseDTO enderecoDto = EnderecoResponseDTO.de(associacao.getEndereco());
 
         long totalColetores = coletorRepository.findByAssociacao_Id(associacao.getId()).size();
 

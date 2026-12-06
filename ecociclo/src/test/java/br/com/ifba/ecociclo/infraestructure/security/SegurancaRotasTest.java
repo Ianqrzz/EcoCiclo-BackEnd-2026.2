@@ -4,6 +4,7 @@ import br.com.ifba.ecociclo.infraestructure.exception.GlobalExceptionHandler;
 import br.com.ifba.ecociclo.modulos.usuario.controller.UsuarioController;
 import br.com.ifba.ecociclo.modulos.usuario.model.Usuario;
 import br.com.ifba.ecociclo.modulos.usuario.repository.UsuarioRepository;
+import br.com.ifba.ecociclo.modulos.usuario.service.RecuperacaoSenhaService;
 import br.com.ifba.ecociclo.modulos.usuario.service.UsuarioService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,9 @@ class SegurancaRotasTest {
 
     @MockitoBean
     private UsuarioService usuarioService;
+
+    @MockitoBean
+    private RecuperacaoSenhaService recuperacaoSenhaService;
 
     @MockitoBean
     private TokenService tokenService;
