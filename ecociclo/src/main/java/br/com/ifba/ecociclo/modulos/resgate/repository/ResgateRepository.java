@@ -13,6 +13,8 @@ public interface ResgateRepository extends JpaRepository<Resgate, UUID> {
 
     List<Resgate> findByDoador_Id(UUID doadorId);
 
+    boolean existsByDoador_Id(UUID doadorId);
+
     List<Resgate> findByStatus(StatusResgate status);
 
     List<Resgate> findByDoador_IdAndStatus(UUID doadorId, StatusResgate status);
