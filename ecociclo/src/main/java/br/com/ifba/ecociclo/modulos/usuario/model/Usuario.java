@@ -10,6 +10,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -35,6 +36,13 @@ public abstract class Usuario extends Pessoa implements UserDetails, java.io.Ser
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoPerfil perfil;
+
+    /** Momento do cadastro (UTC). Nulo em contas antigas. */
+    @Column(updatable = false)
+    private Instant dataCriacao;
+
+    /** Preenchida quando a conta é excluída com histórico (dados anonimizados). */
+    private Instant dataExclusao;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
@@ -99,6 +107,17 @@ public abstract class Usuario extends Pessoa implements UserDetails, java.io.Ser
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return !isExcluido();
+    }
+
+    @PrePersist
+    void registrarDataCriacao() {
+        if (dataCriacao == null) {
+            dataCriacao = Instant.now();
+        }
+    }
+
+    public boolean isExcluido() {
+        return dataExclusao != null;
     }
 }

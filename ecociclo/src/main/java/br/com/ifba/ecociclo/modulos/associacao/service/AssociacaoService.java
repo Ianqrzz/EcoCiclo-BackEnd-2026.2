@@ -79,6 +79,7 @@ public class AssociacaoService {
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarColetores() {
         return coletorRepository.findAll().stream()
+                .filter(coletor -> !coletor.isExcluido())
                 .map(usuarioService::converterParaResponse)
                 .collect(Collectors.toList());
     }

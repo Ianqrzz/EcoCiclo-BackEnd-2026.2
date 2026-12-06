@@ -11,4 +11,8 @@ import java.util.UUID;
 public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
     UserDetails findByEmail(String subject);
+
+    boolean existsByTelefone(String telefone);
+
+    boolean existsByTelefoneAndIdNot(String telefone, UUID id);
 }

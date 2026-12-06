@@ -53,7 +53,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(RegraNegocioException.class)
     public ProblemDetail handleRegraNegocio(RegraNegocioException ex) {
-        return problem(HttpStatus.BAD_REQUEST, "Regra de negócio violada", ex.getMessage());
+        ProblemDetail problem = problem(ex.getStatus(), "Regra de negócio violada", ex.getMessage());
+        // O front-end testa estes campos (ex.: TELEFONE_DUPLICADO, COLETAS_PENDENTES).
+        problem.setProperty("erro", ex.getErro());
+        problem.setProperty("mensagem", ex.getMessage());
+        return problem;
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
