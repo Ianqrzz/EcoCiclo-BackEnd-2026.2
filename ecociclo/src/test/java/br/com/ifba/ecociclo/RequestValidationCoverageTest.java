@@ -21,6 +21,7 @@ import br.com.ifba.ecociclo.modulos.usuario.dto.request.CadastroRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.dto.request.UsuarioUpdateRequestDTO;
 import br.com.ifba.ecociclo.modulos.usuario.enums.TipoPerfil;
 import br.com.ifba.ecociclo.modulos.usuario.model.Usuario;
+import br.com.ifba.ecociclo.modulos.usuario.service.RecuperacaoSenhaService;
 import br.com.ifba.ecociclo.modulos.usuario.service.UsuarioService;
 import jakarta.validation.Valid;
 import jakarta.validation.Validation;
@@ -120,7 +121,8 @@ class RequestValidationCoverageTest {
         Usuario usuario = mock(Usuario.class);
         when(manager.authenticate(any())).thenReturn(new UsernamePasswordAuthenticationToken(usuario, "senha"));
         when(tokenService.gerarToken(any())).thenReturn("token");
-        UsuarioController usuarioController = new UsuarioController(usuarioService, manager, tokenService);
+        UsuarioController usuarioController = new UsuarioController(usuarioService, manager, tokenService,
+                mock(RecuperacaoSenhaService.class));
         assertEquals(HttpStatus.CREATED, usuarioController.criar(cadastroDto).getStatusCode());
         assertEquals(HttpStatus.CREATED, usuarioController.adicionarEndereco(id, enderecoDto).getStatusCode());
         assertEquals(HttpStatus.OK, usuarioController.atualizar(id, updateDto).getStatusCode());
