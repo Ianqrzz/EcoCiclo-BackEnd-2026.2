@@ -15,4 +15,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
     /** Versão que devolve a entidade (a de cima devolve UserDetails e é usada pelo login). */
     Optional<Usuario> findUsuarioByEmail(String email);
+
+    boolean existsByTelefone(String telefone);
+
+    boolean existsByTelefoneAndIdNot(String telefone, UUID id);
 }

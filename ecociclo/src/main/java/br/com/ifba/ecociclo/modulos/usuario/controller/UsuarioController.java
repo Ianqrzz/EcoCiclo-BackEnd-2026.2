@@ -103,7 +103,7 @@ public class UsuarioController {
         if (authentication != null && authentication.getPrincipal() instanceof Usuario) {
             var usuarioLogado = (Usuario) authentication.getPrincipal();
             // Usa o serviço que você já tem para buscar o usuário pelo ID e retornar como DTO
-            return ResponseEntity.ok(usuarioService.buscarPorId(usuarioLogado.getId()));
+            return ResponseEntity.ok(usuarioService.buscarPerfil(usuarioLogado.getId()));
         }
 
         // Retorna 401 em vez de estourar Erro 500 no servidor
