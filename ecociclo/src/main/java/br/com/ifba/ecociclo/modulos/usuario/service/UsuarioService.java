@@ -31,7 +31,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -138,7 +137,7 @@ public class UsuarioService {
         return usuarioRepository.findAll().stream()
                 .filter(usuario -> !usuario.isExcluido())
                 .map(this::converterParaResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional(readOnly = true)

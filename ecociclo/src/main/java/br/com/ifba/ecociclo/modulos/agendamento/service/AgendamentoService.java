@@ -26,7 +26,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -132,7 +131,7 @@ public class AgendamentoService {
         }
         return agendamentoRepository.findByColetor_Id(coletorId).stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional
@@ -158,7 +157,7 @@ public class AgendamentoService {
 
         return agendamentos.stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private AgendamentoResponseDTO mapToResponse(Agendamento agendamento) {
