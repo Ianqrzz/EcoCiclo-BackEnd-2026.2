@@ -85,6 +85,7 @@ Funcionalidades e correções pedidas pela equipe do front-end para continuar os
 | FE-05 | Exclusão de conta: 409 `COLETAS_PENDENTES` com agendamentos ativos; exclusão lógica/anonimização com histórico | perfectiva | | [#48](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/48) | ⬜ |
 | FE-06 | `GET /api/usuarios/me`: `dataCriacao` e, para coletor, `avaliacaoMedia`, `totalAvaliacoes`, `totalColetasConcluidas` | perfectiva | | [#49](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/49) | ⬜ |
 | FE-07 | Recuperação de senha por e-mail (`recuperar-senha` e `redefinir-senha`); depende de definir o serviço de e-mail | perfectiva | | [#50](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/50) | ⬜ |
+| FE-11 | `GET /api/agendamentos/{id}/rota`: destino e contato do doador para a tela "Visualizar Rota" (404 inexistente, 403 se não for o coletor responsável) | perfectiva | Ian | [#72](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/72) | 🔄 |
 
 ### Já atendido
 
