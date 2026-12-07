@@ -16,6 +16,7 @@ import br.com.ifba.ecociclo.modulos.doador.model.Doador;
 import br.com.ifba.ecociclo.modulos.doador.repository.DoadorRepository;
 import br.com.ifba.ecociclo.modulos.doacao.model.Doacao;
 import br.com.ifba.ecociclo.modulos.doacao.repository.DoacaoRepository;
+import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
 import br.com.ifba.ecociclo.modulos.endereco.model.Endereco;
 import br.com.ifba.ecociclo.modulos.endereco.repository.EnderecoRepository;
 import jakarta.transaction.Transactional;
@@ -179,7 +180,8 @@ public class AgendamentoService {
                 agendamento.getDoador().getId(),
                 agendamento.getColetor() != null ? agendamento.getColetor().getId() : null,
                 agendamento.getEndereco().getId(),
-                doacaoDto
+                doacaoDto,
+                EnderecoResponseDTO.de(agendamento.getEndereco())
         );
     }
 }

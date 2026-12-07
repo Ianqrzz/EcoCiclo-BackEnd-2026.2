@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,4 +27,10 @@ public class UsuarioResponseDTO {
     private EnderecoResponseDTO endereco;
     private List<EnderecoResponseDTO> enderecos;
     private AssociacaoResumoDTO associacao;
+    private Instant dataCriacao;
+
+    // Preenchidos só no /me de coletores.
+    private Double avaliacaoMedia;
+    private Long totalAvaliacoes;
+    private Long totalColetasConcluidas;
 }
