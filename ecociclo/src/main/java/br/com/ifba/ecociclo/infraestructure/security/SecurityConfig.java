@@ -22,9 +22,11 @@ import java.util.List;
 public class SecurityConfig {
 
     private final SecurityFilter securityFilter;
+    private final ErroSegurancaHandler erroSeguranca;
 
-    public SecurityConfig(SecurityFilter securityFilter) {
+    public SecurityConfig(SecurityFilter securityFilter, ErroSegurancaHandler erroSeguranca) {
         this.securityFilter = securityFilter;
+        this.erroSeguranca = erroSeguranca;
     }
 
     @Bean
@@ -44,6 +46,11 @@ public class SecurityConfig {
                         .frameOptions(frame -> frame.deny())
                         .contentTypeOptions(options -> {})
                         .crossOriginResourcePolicy(policy -> policy.policy(CrossOriginResourcePolicy.SAME_ORIGIN))
+                )
+                // 401 e 403 em JSON (ProblemDetail), no mesmo formato do handler global.
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(erroSeguranca)
+                        .accessDeniedHandler(erroSeguranca)
                 )
                 // Libera o login e protege as demais rotas.
                 .authorizeHttpRequests(auth -> auth
