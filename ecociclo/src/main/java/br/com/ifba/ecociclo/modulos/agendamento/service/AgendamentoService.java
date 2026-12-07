@@ -19,7 +19,9 @@ import br.com.ifba.ecociclo.modulos.doacao.repository.DoacaoRepository;
 import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
 import br.com.ifba.ecociclo.modulos.endereco.model.Endereco;
 import br.com.ifba.ecociclo.modulos.endereco.repository.EnderecoRepository;
+import br.com.ifba.ecociclo.modulos.usuario.enums.TipoPerfil;
 import jakarta.transaction.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -120,7 +122,15 @@ public class AgendamentoService {
 
     @Transactional
     public List<AgendamentoResponseDTO> listarPendentes() {
-        return listarAgendamentos(StatusAgendamento.PENDENTE, null);
+        // Coletas pendentes ainda não têm coletor: qualquer coletor pode vê-las para aceitar.
+        // Não passa por listarAgendamentos, que exige o id do próprio coletor e barrava todo COLETOR (403).
+        TipoPerfil perfil = SecurityActor.current().getPerfil();
+        if (perfil != TipoPerfil.COLETOR && perfil != TipoPerfil.ADMINISTRADOR) {
+            throw new AccessDeniedException("Somente coletores e administradores podem ver coletas pendentes.");
+        }
+        return agendamentoRepository.findByStatus(StatusAgendamento.PENDENTE).stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     @Transactional
