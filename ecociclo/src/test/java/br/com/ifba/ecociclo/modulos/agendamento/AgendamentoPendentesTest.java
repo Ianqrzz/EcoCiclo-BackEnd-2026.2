@@ -62,13 +62,15 @@ class AgendamentoPendentesTest {
     }
 
     @Test
-    void coletorVeAsColetasPendentes() {
-        autenticarComo(TipoPerfil.COLETOR);
+    void coletorVeAsColetasPendentesQueNaoRecusou() {
+        UUID coletorId = autenticarComo(TipoPerfil.COLETOR);
+        when(agendamentos.findNaoRecusadosPeloColetor(StatusAgendamento.PENDENTE, coletorId)).thenReturn(List.of(pendente));
 
         List<AgendamentoResponseDTO> lista = service.listarPendentes();
 
         assertEquals(1, lista.size());
         assertEquals(StatusAgendamento.PENDENTE, lista.get(0).status());
+        verify(agendamentos, never()).findByStatus(StatusAgendamento.PENDENTE);
     }
 
     @Test
@@ -86,10 +88,12 @@ class AgendamentoPendentesTest {
         verify(agendamentos, never()).findByStatus(StatusAgendamento.PENDENTE);
     }
 
-    private void autenticarComo(TipoPerfil perfil) {
+    private UUID autenticarComo(TipoPerfil perfil) {
+        UUID id = UUID.randomUUID();
         Usuario usuario = mock(Usuario.class);
-        when(usuario.getId()).thenReturn(UUID.randomUUID());
+        when(usuario.getId()).thenReturn(id);
         when(usuario.getPerfil()).thenReturn(perfil);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(usuario, "token"));
+        return id;
     }
 }

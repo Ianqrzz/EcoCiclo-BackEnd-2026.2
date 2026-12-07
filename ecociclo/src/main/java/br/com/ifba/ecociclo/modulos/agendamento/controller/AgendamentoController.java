@@ -5,7 +5,9 @@ import br.com.ifba.ecociclo.modulos.agendamento.dto.request.AceitarColetaRequest
 import br.com.ifba.ecociclo.modulos.agendamento.dto.response.AgendamentoResponseDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.dto.response.RotaAgendamentoResponseDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.enums.StatusAgendamento;
+import br.com.ifba.ecociclo.modulos.agendamento.dto.request.RecusarColetaRequestDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.service.AgendamentoService;
+import br.com.ifba.ecociclo.modulos.agendamento.service.RecusaColetaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,7 @@ import java.util.UUID;
 public class AgendamentoController {
 
     private final AgendamentoService agendamentoService;
+    private final RecusaColetaService recusaColetaService;
 
     @PostMapping
     public ResponseEntity<AgendamentoResponseDTO> criar(@Valid @RequestBody AgendamentoRequestDTO dto) {
@@ -33,6 +36,14 @@ public class AgendamentoController {
                                                           @Valid @RequestBody AceitarColetaRequestDTO request) {
         AgendamentoResponseDTO response = agendamentoService.aceitarColeta(agendamentoId, request.coletorId());
         return ResponseEntity.ok(response);
+    }
+
+    /** A coleta deixa de aparecer em /pendentes só para este coletor; o status continua PENDENTE. */
+    @PutMapping("/{id}/recusar")
+    public ResponseEntity<Void> recusar(@PathVariable("id") UUID agendamentoId,
+                                        @Valid @RequestBody RecusarColetaRequestDTO request) {
+        recusaColetaService.recusarColeta(agendamentoId, request.coletorId());
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/concluir")
