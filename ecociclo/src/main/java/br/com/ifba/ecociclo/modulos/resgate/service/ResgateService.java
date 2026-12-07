@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +24,7 @@ public class ResgateService {
         SecurityActor.requireAdmin();
         return resgateRepository.findAll().stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -41,7 +40,7 @@ public class ResgateService {
         SecurityActor.requireSelfOrAdmin(doadorId);
         return resgateRepository.findByDoador_Id(doadorId).stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -49,7 +48,7 @@ public class ResgateService {
         SecurityActor.requireAdmin();
         return resgateRepository.findByStatus(status).stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -57,7 +56,7 @@ public class ResgateService {
         SecurityActor.requireSelfOrAdmin(doadorId);
         return resgateRepository.findByDoador_IdAndStatus(doadorId, status).stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional(readOnly = true)
