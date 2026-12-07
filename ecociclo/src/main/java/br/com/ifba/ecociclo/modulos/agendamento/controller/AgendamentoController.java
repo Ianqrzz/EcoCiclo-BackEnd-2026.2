@@ -3,6 +3,7 @@ package br.com.ifba.ecociclo.modulos.agendamento.controller;
 import br.com.ifba.ecociclo.modulos.agendamento.dto.request.AgendamentoRequestDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.dto.request.AceitarColetaRequestDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.dto.response.AgendamentoResponseDTO;
+import br.com.ifba.ecociclo.modulos.agendamento.dto.response.RotaAgendamentoResponseDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.enums.StatusAgendamento;
 import br.com.ifba.ecociclo.modulos.agendamento.service.AgendamentoService;
 import jakarta.validation.Valid;
@@ -44,6 +45,12 @@ public class AgendamentoController {
     public ResponseEntity<Void> cancelar(@PathVariable("id") UUID agendamentoId) {
         agendamentoService.cancelarAgendamento(agendamentoId);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Tela "Visualizar Rota": 404 se não existir, 403 se o coletor autenticado não for o responsável. */
+    @GetMapping("/{id}/rota")
+    public ResponseEntity<RotaAgendamentoResponseDTO> buscarRota(@PathVariable("id") UUID agendamentoId) {
+        return ResponseEntity.ok(agendamentoService.buscarRota(agendamentoId));
     }
 
     @GetMapping("/pendentes")

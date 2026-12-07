@@ -2,6 +2,7 @@ package br.com.ifba.ecociclo.modulos.agendamento.service;
 
 import br.com.ifba.ecociclo.modulos.agendamento.dto.request.AgendamentoRequestDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.dto.response.AgendamentoResponseDTO;
+import br.com.ifba.ecociclo.modulos.agendamento.dto.response.RotaAgendamentoResponseDTO;
 import br.com.ifba.ecociclo.modulos.agendamento.enums.StatusAgendamento;
 import br.com.ifba.ecociclo.modulos.agendamento.model.Agendamento;
 import br.com.ifba.ecociclo.modulos.agendamento.repository.AgendamentoRepository;
@@ -118,6 +119,19 @@ public class AgendamentoService {
         SecurityActor.requireSelfOrAdmin(agendamento.getDoador().getId());
         agendamento.setStatus(StatusAgendamento.CANCELADO);
         agendamentoRepository.save(agendamento);
+    }
+
+    /**
+     * Destino e contato do doador para o coletor ir até a coleta.
+     * Só o coletor responsável pelo agendamento e o administrador podem ver: são dados pessoais do doador.
+     * Agendamento ainda sem coletor (PENDENTE) não tem responsável, então o coletor recebe 403.
+     */
+    @Transactional
+    public RotaAgendamentoResponseDTO buscarRota(UUID agendamentoId) {
+        Agendamento agendamento = agendamentoRepository.findById(agendamentoId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Agendamento não encontrado"));
+        SecurityActor.requireSelfOrAdmin(agendamento.getColetor() == null ? null : agendamento.getColetor().getId());
+        return RotaAgendamentoResponseDTO.de(agendamento);
     }
 
     @Transactional
