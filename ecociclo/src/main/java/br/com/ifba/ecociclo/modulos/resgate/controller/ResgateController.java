@@ -13,7 +13,6 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/resgates")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class ResgateController {
 
     private final ResgateService resgateService;

@@ -15,7 +15,6 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/avaliacoes")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class AvaliacaoController {
 
     private final AvaliacaoService avaliacaoService;

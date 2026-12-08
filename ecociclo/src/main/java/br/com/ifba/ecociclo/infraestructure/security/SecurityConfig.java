@@ -14,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -25,10 +26,15 @@ public class SecurityConfig {
 
     private final SecurityFilter securityFilter;
     private final ErroSegurancaHandler erroSeguranca;
+    private final List<String> allowedOrigins;
 
-    public SecurityConfig(SecurityFilter securityFilter, ErroSegurancaHandler erroSeguranca) {
+public SecurityConfig(
+            SecurityFilter securityFilter,
+            ErroSegurancaHandler erroSeguranca,
+            @Value("${app.cors.allowed-origins:http://localhost:5173}") List<String> allowedOrigins) {
         this.securityFilter = securityFilter;
         this.erroSeguranca = erroSeguranca;
+        this.allowedOrigins = allowedOrigins;
     }
 
     @Bean
@@ -36,7 +42,7 @@ public class SecurityConfig {
         return http
                 .cors(cors -> cors.configurationSource(request -> {
                     CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of("http://localhost:5173"));
+                    config.setAllowedOrigins(allowedOrigins);
                     config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                     config.setAllowedHeaders(List.of("*"));
                     return config;
