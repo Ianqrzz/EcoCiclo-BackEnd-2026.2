@@ -26,6 +26,15 @@ public final class SecurityActor {
         }
     }
 
+    /** Libera o acesso ao administrador e às duas partes ligadas ao recurso (ex.: doador e coletor). */
+    public static void requireParticipantOrAdmin(UUID firstId, UUID secondId) {
+        Usuario actor = current();
+        boolean participante = actor.getId().equals(firstId) || actor.getId().equals(secondId);
+        if (!participante && !actor.getPerfil().name().equals("ADMINISTRADOR")) {
+            throw new AccessDeniedException("Você não tem permissão para acessar este recurso.");
+        }
+    }
+
     public static void requireAdmin() {
         if (!current().getPerfil().name().equals("ADMINISTRADOR")) {
             throw new AccessDeniedException("Somente administradores podem executar esta operação.");

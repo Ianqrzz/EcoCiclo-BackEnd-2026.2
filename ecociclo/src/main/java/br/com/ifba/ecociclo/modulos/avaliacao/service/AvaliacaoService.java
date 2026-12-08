@@ -9,6 +9,7 @@ import br.com.ifba.ecociclo.modulos.avaliacao.repository.AvaliacaoRepository;
 import br.com.ifba.ecociclo.infraestructure.exception.ConflitoException;
 import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
 import br.com.ifba.ecociclo.infraestructure.exception.RegraNegocioException;
+import br.com.ifba.ecociclo.infraestructure.security.SecurityActor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ public class AvaliacaoService {
         validarNota(dto.nota());
 
         Agendamento agendamento = buscarAgendamento(dto.agendamentoId());
+        exigirDonoOuAdmin(agendamento);
         validarAgendamentoComColetor(agendamento);
 
         if (avaliacaoRepository.existsByAgendamento_Id(dto.agendamentoId())) {
@@ -47,6 +49,7 @@ public class AvaliacaoService {
 
     @Transactional(readOnly = true)
     public List<AvaliacaoResponseDTO> listarTodas() {
+        SecurityActor.requireAdmin();
         return avaliacaoRepository.findAll().stream()
                 .map(this::toResponse)
                 .toList();
@@ -54,12 +57,15 @@ public class AvaliacaoService {
 
     @Transactional(readOnly = true)
     public AvaliacaoResponseDTO buscarPorId(UUID id) {
-        return toResponse(buscarEntidadePorId(id));
+        Avaliacao avaliacao = buscarEntidadePorId(id);
+        exigirParticipanteOuAdmin(avaliacao);
+        return toResponse(avaliacao);
     }
 
     @Transactional
     public AvaliacaoResponseDTO atualizar(UUID id, AvaliacaoRequestDTO dto) {
         Avaliacao avaliacao = buscarEntidadePorId(id);
+        exigirDonoOuAdmin(avaliacao.getAgendamento());
 
         if (dto.nota() != null) {
             validarNota(dto.nota());
@@ -70,6 +76,7 @@ public class AvaliacaoService {
         }
         if (dto.agendamentoId() != null && !dto.agendamentoId().equals(avaliacao.getAgendamento().getId())) {
             Agendamento agendamento = buscarAgendamento(dto.agendamentoId());
+            exigirDonoOuAdmin(agendamento);
             validarAgendamentoComColetor(agendamento);
             if (avaliacaoRepository.existsByAgendamento_Id(dto.agendamentoId())) {
                 throw new ConflitoException("Já existe uma avaliação para este agendamento.");
@@ -82,10 +89,26 @@ public class AvaliacaoService {
 
     @Transactional
     public void deletar(UUID id) {
-        if (!avaliacaoRepository.existsById(id)) {
-            throw new RecursoNaoEncontradoException("Avaliação não encontrada.");
-        }
-        avaliacaoRepository.deleteById(id);
+        Avaliacao avaliacao = buscarEntidadePorId(id);
+        exigirDonoOuAdmin(avaliacao.getAgendamento());
+        avaliacaoRepository.delete(avaliacao);
+    }
+
+    /** Só o doador do agendamento (autor da avaliação) ou o administrador. */
+    private void exigirDonoOuAdmin(Agendamento agendamento) {
+        SecurityActor.requireSelfOrAdmin(idDoDoador(agendamento));
+    }
+
+    /** O doador, o coletor do agendamento ou o administrador. */
+    private void exigirParticipanteOuAdmin(Avaliacao avaliacao) {
+        Agendamento agendamento = avaliacao.getAgendamento();
+        UUID coletorId = agendamento != null && agendamento.getColetor() != null
+                ? agendamento.getColetor().getId() : null;
+        SecurityActor.requireParticipantOrAdmin(idDoDoador(agendamento), coletorId);
+    }
+
+    private UUID idDoDoador(Agendamento agendamento) {
+        return agendamento != null && agendamento.getDoador() != null ? agendamento.getDoador().getId() : null;
     }
 
     private Avaliacao buscarEntidadePorId(UUID id) {

@@ -7,6 +7,7 @@ import br.com.ifba.ecociclo.modulos.associacao.repository.AssociacaoRepository;
 import br.com.ifba.ecociclo.modulos.coletor.model.Coletor;
 import br.com.ifba.ecociclo.modulos.coletor.repository.ColetorRepository;
 import br.com.ifba.ecociclo.infraestructure.exception.RecursoNaoEncontradoException;
+import br.com.ifba.ecociclo.infraestructure.security.SecurityActor;
 import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
 import br.com.ifba.ecociclo.modulos.endereco.model.Endereco;
 import br.com.ifba.ecociclo.modulos.usuario.dto.response.UsuarioResponseDTO;
@@ -28,6 +29,7 @@ public class AssociacaoService {
 
     @Transactional
     public AssociacaoResponseDTO salvar(AssociacaoRequestDTO dto) {
+        SecurityActor.requireAdmin();
         Associacao associacao = Associacao.builder()
                 .nome(dto.nome())
                 .cnpj(dto.cnpj())
@@ -50,6 +52,7 @@ public class AssociacaoService {
 
     @Transactional
     public AssociacaoResponseDTO atualizar(UUID id, AssociacaoRequestDTO dto) {
+        SecurityActor.requireAdmin();
         Associacao associacao = buscarEntidadePorId(id);
 
         if (dto.nome() != null && !dto.nome().isBlank()) {
@@ -67,6 +70,7 @@ public class AssociacaoService {
 
     @Transactional
     public void deletar(UUID id) {
+        SecurityActor.requireAdmin();
         Associacao associacao = buscarEntidadePorId(id);
         coletorRepository.findByAssociacao_Id(id).forEach(coletor -> {
             coletor.setAssociacao(null);
@@ -77,6 +81,7 @@ public class AssociacaoService {
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarColetores() {
+        SecurityActor.requireAdmin();
         return coletorRepository.findAll().stream()
                 .filter(coletor -> !coletor.isExcluido())
                 .map(usuarioService::converterParaResponse)
@@ -85,6 +90,7 @@ public class AssociacaoService {
 
     @Transactional
     public UsuarioResponseDTO atribuirColetor(UUID associacaoId, UUID coletorId) {
+        SecurityActor.requireAdmin();
         Associacao associacao = buscarEntidadePorId(associacaoId);
         Coletor coletor = coletorRepository.findById(coletorId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Coletor não encontrado."));
@@ -96,6 +102,7 @@ public class AssociacaoService {
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarMembros(UUID associacaoId) {
+        SecurityActor.requireAdmin();
         buscarEntidadePorId(associacaoId);
         return coletorRepository.findByAssociacao_Id(associacaoId).stream()
                 .map(usuarioService::converterParaResponse)

@@ -21,6 +21,8 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private static final String ADMINISTRADOR = "ADMINISTRADOR";
+
     private final SecurityFilter securityFilter;
     private final ErroSegurancaHandler erroSeguranca;
 
@@ -59,6 +61,21 @@ public class SecurityConfig {
                                 "/api/usuarios/recuperar-senha", "/api/usuarios/recuperar-senha/validar",
                                 "/api/usuarios/redefinir-senha").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        // Rotas exclusivas do administrador. A checagem por recurso (dono ou participante)
+                        // continua nos services, via SecurityActor.
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/associacoes/coletores", "/api/associacoes/*/membros",
+                                "/api/avaliacoes", "/api/doacoes", "/api/resgates/pendentes",
+                                "/api/usuarios").hasRole(ADMINISTRADOR)
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/associacoes", "/api/recompensas", "/api/doacoes").hasRole(ADMINISTRADOR)
+                        .requestMatchers(HttpMethod.PUT,
+                                "/api/associacoes/*", "/api/associacoes/*/coletores/*",
+                                "/api/recompensas/*").hasRole(ADMINISTRADOR)
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/api/associacoes/*", "/api/recompensas/*").hasRole(ADMINISTRADOR)
+                        .requestMatchers(HttpMethod.PATCH,
+                                "/api/recompensas/resgates/*/confirmar-retirada").hasRole(ADMINISTRADOR)
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
