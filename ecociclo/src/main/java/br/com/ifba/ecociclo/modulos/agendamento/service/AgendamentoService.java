@@ -21,6 +21,7 @@ import br.com.ifba.ecociclo.modulos.endereco.dto.response.EnderecoResponseDTO;
 import br.com.ifba.ecociclo.modulos.endereco.model.Endereco;
 import br.com.ifba.ecociclo.modulos.endereco.repository.EnderecoRepository;
 import br.com.ifba.ecociclo.modulos.usuario.enums.TipoPerfil;
+import br.com.ifba.ecociclo.modulos.usuario.model.Usuario;
 import jakarta.transaction.Transactional;
 import org.springframework.security.access.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
@@ -138,11 +139,16 @@ public class AgendamentoService {
     public List<AgendamentoResponseDTO> listarPendentes() {
         // Coletas pendentes ainda não têm coletor: qualquer coletor pode vê-las para aceitar.
         // Não passa por listarAgendamentos, que exige o id do próprio coletor e barrava todo COLETOR (403).
-        TipoPerfil perfil = SecurityActor.current().getPerfil();
+        Usuario atual = SecurityActor.current();
+        TipoPerfil perfil = atual.getPerfil();
         if (perfil != TipoPerfil.COLETOR && perfil != TipoPerfil.ADMINISTRADOR) {
             throw new AccessDeniedException("Somente coletores e administradores podem ver coletas pendentes.");
         }
-        return agendamentoRepository.findByStatus(StatusAgendamento.PENDENTE).stream()
+        // O coletor não vê as coletas que ele mesmo recusou (#46); o administrador vê todas.
+        List<Agendamento> pendentes = perfil == TipoPerfil.COLETOR
+                ? agendamentoRepository.findNaoRecusadosPeloColetor(StatusAgendamento.PENDENTE, atual.getId())
+                : agendamentoRepository.findByStatus(StatusAgendamento.PENDENTE);
+        return pendentes.stream()
                 .map(this::mapToResponse)
                 .toList();
     }

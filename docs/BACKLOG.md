@@ -80,7 +80,7 @@ Funcionalidades e correções pedidas pela equipe do front-end para continuar os
 |---|---|---|---|---|---|
 | FE-01 | Telefone único no cadastro e na edição (409 `TELEFONE_DUPLICADO`); validar nome (mín. 2) e telefone (10 ou 11 dígitos) no `PUT /api/usuarios/{id}` | corretiva | | [#44](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/44) | ⬜ |
 | FE-02 | Campos `nome`, `numero` e `complemento` no endereço (entidade e DTOs) | perfectiva | | [#45](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/45) | ⬜ |
-| FE-03 | `PUT /api/agendamentos/{id}/recusar`: a coleta some de `/pendentes` só para o coletor que recusou | perfectiva | | [#46](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/46) | ⬜ |
+| FE-03 | `PUT /api/agendamentos/{id}/recusar`: a coleta some de `/pendentes` só para o coletor que recusou | perfectiva | Ian | [#46](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/46) | 🔄 |
 | FE-04 | Validação de coletores pelo administrador: status `PENDENTE`/`APROVADO`/`RECUSADO`, listagem por status, aprovar e recusar | perfectiva | | [#47](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/47) | ⬜ |
 | FE-05 | Exclusão de conta: 409 `COLETAS_PENDENTES` com agendamentos ativos; exclusão lógica/anonimização com histórico | perfectiva | | [#48](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/48) | ⬜ |
 | FE-06 | `GET /api/usuarios/me`: `dataCriacao` e, para coletor, `avaliacaoMedia`, `totalAvaliacoes`, `totalColetasConcluidas` | perfectiva | | [#49](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/49) | ⬜ |

@@ -18,6 +18,12 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, UUID> 
 
     List<Agendamento> findByStatus(StatusAgendamento status);
 
+    /** Agendamentos com o status informado que o coletor ainda não recusou. */
+    @Query("select a from Agendamento a where a.status = :status and not exists ("
+            + "select r.id from RecusaAgendamento r where r.agendamento = a and r.coletor.id = :coletorId)")
+    List<Agendamento> findNaoRecusadosPeloColetor(@Param("status") StatusAgendamento status,
+                                                  @Param("coletorId") UUID coletorId);
+
     List<Agendamento> findByStatusAndColetor_Id(StatusAgendamento status, UUID coletorId);
 
     // Encontra o agendamento ligado à doação.
