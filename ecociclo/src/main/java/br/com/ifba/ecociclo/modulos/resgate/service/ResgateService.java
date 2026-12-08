@@ -61,7 +61,10 @@ public class ResgateService {
 
     @Transactional(readOnly = true)
     public List<ResgateResponseDTO> listarPendentes() {
-        return listarPorStatus(StatusResgate.PENDENTE);
+        SecurityActor.requireAdmin();
+        return resgateRepository.findByStatus(StatusResgate.PENDENTE).stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     private ResgateResponseDTO mapToResponse(Resgate resgate) {
