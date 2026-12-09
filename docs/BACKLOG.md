@@ -13,9 +13,11 @@ Registro resumido das tarefas por sprint e de quem é responsável por cada uma.
 | Membro | Usuário GitHub |
 |---|---|
 | _nome_ | `@Ianqrzz` |
-| _nome_ | `@` |
-| _nome_ | `@` |
-| _nome_ | `@` |
+| _nome_ | `@Anriu` |
+| _nome_ | `@evandrolopes000777` |
+| _nome_ | `@JuJubBz` |
+| _nome_ | `@JoaoRochaFerreira` |
+| _nome_ | `@NayelenMenezes` |
 
 ---
 
@@ -23,23 +25,25 @@ Registro resumido das tarefas por sprint e de quem é responsável por cada uma.
 
 **Foco:** Setup, Tratamento de Exceções e Segurança Crítica.
 
+**Situação (09/12/2026):** sprint encerrada com a prorrogação do prazo original. 11 das 13 tarefas foram entregues, a S1-13 é este relatório (em revisão) e a S1-04 (migração para Spring Boot 4) ficou para a próxima sprint. Relatório: [sprints/sprint-01.md](sprints/sprint-01.md).
+
 ### Tarefas
 
 | ID | Tarefa | Tipo de manutenção | Gravidade | Depende de | Responsável | Issue | Status |
 |---|---|---|---|---|---|---|---|
-| S1-01 | Configurar o GitHub: labels, Milestone da Sprint 1, quadro do Projects, template de PR e proteção da `main` | — (setup) | — | — | | [#2](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/2) | 🟨 |
-| S1-02 | Registrar baseline: tag `v0.0-baseline` e relatório inicial do SonarCloud em `docs/qualidade/baseline.md` | — (setup) | — | S1-01 | | [#3](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/3) | ⬜ |
-| S1-03 | Criar workflow de CI (build, testes, JaCoCo, SonarCloud) | preventiva | média | S1-01 | | [#4](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/4) | ⬜ |
+| S1-01 | Configurar o GitHub: labels, Milestone da Sprint 1, quadro do Projects, template de PR e proteção da `main` | — (setup) | — | — | @Ianqrzz | [#2](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/2) | ✅ |
+| S1-02 | Registrar baseline: tag `v0.0-baseline` e relatório inicial do SonarCloud em `docs/qualidade/baseline.md` | — (setup) | — | S1-01 | @Ianqrzz | [#3](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/3) | ✅ |
+| S1-03 | Criar workflow de CI (build, testes, JaCoCo, SonarCloud) | preventiva | média | S1-01 | @Ianqrzz | [#4](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/4) | ✅ |
 | S1-04 | Migrar Spring Boot 3.5.4 → 4.x e ajustar o que quebrar (Security 7, Jackson 3, starters) + escrever ADR 0001 | adaptativa | alta | S1-02 | | [#5](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/5) | ⬜ |
-| S1-05 | Corrigir expiração do JWT: usar `Instant.now()` (UTC) em vez de `LocalDateTime` + offset `-03:00` fixo; mover duração para `application.properties` | corretiva | alta | S1-04 | | [#6](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/6) | ⬜ |
-| S1-06 | Remover chave JWT padrão do código e exigir segredo forte (≥ 32 bytes) via variável de ambiente | corretiva | alta | S1-04 | | [#7](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/7) | ⬜ |
-| S1-07 | Reativar o `SecurityFilter` e trocar `anyRequest().permitAll()` por `authenticated()`, liberando só login e cadastro | corretiva | crítica | S1-05 | | [#8](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/8) | ⬜ |
-| S1-08 | Restringir rotas por perfil (`ADMINISTRADOR`, `COLETOR`, `DOADOR`) conforme regras de negócio | preventiva | alta | S1-07 | | [#9](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/9) | ⬜ |
-| S1-09 | Criar exceções de domínio (`RecursoNaoEncontradoException`, `RegraNegocioException`) e o `@RestControllerAdvice` global com resposta de erro padronizada | perfectiva | média | S1-04 | | [#10](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/10) | ⬜ |
-| S1-10 | Substituir os `throw new RuntimeException` e `orElseThrow()` sem argumento dos services pelas exceções de domínio | perfectiva | média | S1-09 | | [#11](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/11) | ⬜ |
-| S1-11 | Tratar 401/403 do Spring Security em JSON no mesmo padrão do handler global; remover o `try/catch` do login | perfectiva | média | S1-07, S1-09 | | [#12](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/12) | ⬜ |
-| S1-12 | Testes automatizados: expiração do token, rotas protegidas (401/403) e códigos HTTP do handler (404/400) | preventiva | média | S1-05, S1-08, S1-10 | | [#13](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/13) | ⬜ |
-| S1-13 | Escrever relatório da sprint (`docs/sprints/sprint-01.md`) e criar Release `v0.1.0` | — (documentação) | — | todas | | [#14](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/14) | ⬜ |
+| S1-05 | Corrigir expiração do JWT: usar `Instant.now()` (UTC) em vez de `LocalDateTime` + offset `-03:00` fixo; mover duração para `application.properties` | corretiva | alta | S1-04 | @Anriu | [#6](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/6) | ✅ |
+| S1-06 | Remover chave JWT padrão do código e exigir segredo forte (≥ 32 bytes) via variável de ambiente | corretiva | alta | S1-04 | @Anriu | [#7](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/7) | ✅ |
+| S1-07 | Reativar o `SecurityFilter` e trocar `anyRequest().permitAll()` por `authenticated()`, liberando só login e cadastro | corretiva | crítica | S1-05 | @evandrolopes000777 | [#8](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/8) | ✅ |
+| S1-08 | Restringir rotas por perfil (`ADMINISTRADOR`, `COLETOR`, `DOADOR`) conforme regras de negócio | preventiva | alta | S1-07 | @NayelenMenezes | [#9](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/9) | ✅ |
+| S1-09 | Criar exceções de domínio (`RecursoNaoEncontradoException`, `RegraNegocioException`) e o `@RestControllerAdvice` global com resposta de erro padronizada | perfectiva | média | S1-04 | @JuJubBz | [#10](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/10) | ✅ |
+| S1-10 | Substituir os `throw new RuntimeException` e `orElseThrow()` sem argumento dos services pelas exceções de domínio | perfectiva | média | S1-09 | @JuJubBz | [#11](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/11) | ✅ |
+| S1-11 | Tratar 401/403 do Spring Security em JSON no mesmo padrão do handler global; remover o `try/catch` do login | perfectiva | média | S1-07, S1-09 | @JuJubBz | [#12](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/12) | ✅ |
+| S1-12 | Testes automatizados: expiração do token, rotas protegidas (401/403) e códigos HTTP do handler (404/400) | preventiva | média | S1-05, S1-08, S1-10 | @JuJubBz | [#13](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/13) | ✅ |
+| S1-13 | Escrever relatório da sprint (`docs/sprints/sprint-01.md`) e criar Release `v0.1.0` | — (documentação) | — | todas | @Ianqrzz | [#14](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/14) | 🟦 |
 
 ### Ordem de execução sugerida
 
@@ -78,20 +82,21 @@ Funcionalidades e correções pedidas pela equipe do front-end para continuar os
 
 | ID | Tarefa | Tipo de manutenção | Responsável | Issue | Status |
 |---|---|---|---|---|---|
-| FE-01 | Telefone único no cadastro e na edição (409 `TELEFONE_DUPLICADO`); validar nome (mín. 2) e telefone (10 ou 11 dígitos) no `PUT /api/usuarios/{id}` | corretiva | | [#44](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/44) | ⬜ |
-| FE-02 | Campos `nome`, `numero` e `complemento` no endereço (entidade e DTOs) | perfectiva | | [#45](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/45) | ⬜ |
-| FE-03 | `PUT /api/agendamentos/{id}/recusar`: a coleta some de `/pendentes` só para o coletor que recusou | perfectiva | Ian | [#46](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/46) | 🔄 |
-| FE-04 | Validação de coletores pelo administrador: status `PENDENTE`/`APROVADO`/`RECUSADO`, listagem por status, aprovar e recusar | perfectiva | | [#47](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/47) | ⬜ |
-| FE-05 | Exclusão de conta: 409 `COLETAS_PENDENTES` com agendamentos ativos; exclusão lógica/anonimização com histórico | perfectiva | | [#48](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/48) | ⬜ |
-| FE-06 | `GET /api/usuarios/me`: `dataCriacao` e, para coletor, `avaliacaoMedia`, `totalAvaliacoes`, `totalColetasConcluidas` | perfectiva | | [#49](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/49) | ⬜ |
-| FE-07 | Recuperação de senha por e-mail (`recuperar-senha` e `redefinir-senha`); depende de definir o serviço de e-mail | perfectiva | | [#50](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/50) | ⬜ |
-| FE-11 | `GET /api/agendamentos/{id}/rota`: destino e contato do doador para a tela "Visualizar Rota" (404 inexistente, 403 se não for o coletor responsável) | perfectiva | Ian | [#72](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/72) | 🔄 |
+| FE-01 | Telefone único no cadastro e na edição (409 `TELEFONE_DUPLICADO`); validar nome (mín. 2) e telefone (10 ou 11 dígitos) no `PUT /api/usuarios/{id}` | corretiva | @Anriu | [#44](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/44) | ✅ |
+| FE-02 | Campos `nome`, `numero` e `complemento` no endereço (entidade e DTOs) | perfectiva | @JuJubBz, @Ianqrzz | [#45](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/45) | ✅ |
+| FE-03 | `PUT /api/agendamentos/{id}/recusar`: a coleta some de `/pendentes` só para o coletor que recusou | perfectiva | @Ianqrzz | [#46](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/46) | ✅ |
+| FE-04 | Validação de coletores pelo administrador: status `PENDENTE`/`APROVADO`/`RECUSADO`, listagem por status, aprovar e recusar. **Não implementada nesta entrega** (ver relatório da Sprint 1). | perfectiva | | [#47](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/47) | ⬜ |
+| FE-05 | Exclusão de conta: 409 `COLETAS_PENDENTES` com agendamentos ativos; exclusão lógica/anonimização com histórico | perfectiva | @Anriu | [#48](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/48) | ✅ |
+| FE-06 | `GET /api/usuarios/me`: `dataCriacao` e, para coletor, `avaliacaoMedia`, `totalAvaliacoes`, `totalColetasConcluidas` | perfectiva | @Anriu | [#49](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/49) | ✅ |
+| FE-07 | Recuperação de senha por e-mail (`recuperar-senha` e `redefinir-senha`); depende de definir o serviço de e-mail | perfectiva | @Ianqrzz | [#50](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/50) | ✅ |
+| FE-11 | `GET /api/agendamentos/{id}/rota`: destino e contato do doador para a tela "Visualizar Rota" (404 inexistente, 403 se não for o coletor responsável) | perfectiva | @Ianqrzz | [#72](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/72) | ✅ |
 
 ### Já atendido
 
 | Pedido | Onde |
 |---|---|
 | `PUT` e `DELETE /api/usuarios/{id}` só para a própria conta (403 para outro id) | #38 (`SecurityActor.requireSelfOrAdmin`). Falta o front confirmar o 403. |
+| Coletor recebia 403 em `GET /api/agendamentos/pendentes` | #70 (PR #71) |
 
 ### Para depois (não bloqueiam; o front tem alternativa)
 
@@ -109,15 +114,16 @@ Achados registrados fora do escopo atual. Devem virar issue com a label `precisa
 
 | ID    | Tarefa | Tipo de manutenção | Gravidade | Responsável | Issue                                                               | Status |
 |-------|---|--------------------|-----------|---|---------------------------------------------------------------------|---|
-| BL-01 | Conferir senha do admin em `data.sql`: o comentário diz `Admin@123`, mas o hash aparenta ser de outra senha | corretiva          | média     | | [#15](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/15) | ⬜ |
-| BL-02 | Adicionar Bean Validation (`@NotBlank`, `@Email` etc.) nos DTOs de request e `@Valid` nos controllers | preventiva         | média     | | [#16](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/16) | ⬜ |
-| BL-03 | Corrigir `recuperarToken` do `SecurityFilter` para aceitar apenas cabeçalho no formato `Bearer <token>` | corretiva          | baixa     | | [#17](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/17) | ⬜ |
-| BL-04 | Datas gravadas com LocalDateTime.now() ficam 3h adiantadas no Docker | corretiva          | media     | | [#19](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/19) | ⬜ |
-| BL-05 | 	@CrossOrigin("*") nos 4 controllers | corretiva          | media     | | [#20](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/20) | ⬜ |
-| BL-06 | Injeção de dependência por campo | perfectiva         | baixa     | | [#21](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/21) | ⬜ |
-| BL-07 | 	Collectors.toList() em vez de toList() | perfectiva         | baixa     | | [#22](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/22) | ⬜ |
-| BL-08 | @Transactional chamado via this | perfectiva         | baixa     | | [#23](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/23) | ⬜ |
-| BL-09 | Projeto não compila em JDK 23+.| adaptativa         | media     | | [#24](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/24) | ⬜ |
+| BL-01 | Conferir senha do admin em `data.sql`: o comentário diz `Admin@123`, mas o hash aparenta ser de outra senha | corretiva          | média     | @Anriu | [#15](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/15) | ✅ |
+| BL-02 | Adicionar Bean Validation (`@NotBlank`, `@Email` etc.) nos DTOs de request e `@Valid` nos controllers | preventiva         | média     | @evandrolopes000777 | [#16](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/16) | ✅ |
+| BL-03 | Corrigir `recuperarToken` do `SecurityFilter` para aceitar apenas cabeçalho no formato `Bearer <token>` | corretiva          | baixa     | @Anriu | [#17](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/17) | ✅ |
+| BL-04 | Datas gravadas com LocalDateTime.now() ficam 3h adiantadas no Docker | corretiva          | media     | @JoaoRochaFerreira | [#19](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/19) | ✅ |
+| BL-05 | 	@CrossOrigin("*") nos 4 controllers | corretiva          | media     | @JoaoRochaFerreira | [#20](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/20) | ✅ |
+| BL-06 | Injeção de dependência por campo | perfectiva         | baixa     | @JoaoRochaFerreira | [#21](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/21) | ✅ |
+| BL-07 | 	Collectors.toList() em vez de toList() | perfectiva         | baixa     | @JoaoRochaFerreira | [#22](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/22) | ✅ |
+| BL-08 | @Transactional chamado via this | perfectiva         | baixa     | @JoaoRochaFerreira | [#23](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/23) | ✅ |
+| BL-09 | Projeto não compila em JDK 23+.| adaptativa         | media     | @JoaoRochaFerreira | [#24](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/24) | ✅ |
+| BL-10 | Igualdade das entidades ignora o id (`@Data` e `@EqualsAndHashCode`) | corretiva | média | @Ianqrzz | [#26](https://github.com/Ianqrzz/EcoCiclo-BackEnd-2026.2/issues/26) | ✅ |
 
 
 
