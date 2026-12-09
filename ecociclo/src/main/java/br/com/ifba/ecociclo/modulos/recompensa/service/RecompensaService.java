@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.time.Clock;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +30,7 @@ public class RecompensaService {
     private final RecompensaRepository recompensaRepository;
     private final DoadorRepository doadorRepository;
     private final ResgateRepository resgateRepository;
+    private final Clock clock;
 
     @Transactional
     public RecompensaResponseDTO salvar(RecompensaRequestDTO dto) {
@@ -135,7 +137,7 @@ public class RecompensaService {
         normalizarDisponibilidade(recompensa);
 
         Resgate resgate = Resgate.builder()
-                .data(LocalDateTime.now())
+                .data(LocalDateTime.now(clock))
                 .pontosGastos(recompensa.getCustoPontos())
                 .status(StatusResgate.PENDENTE)
                 .doador(doador)

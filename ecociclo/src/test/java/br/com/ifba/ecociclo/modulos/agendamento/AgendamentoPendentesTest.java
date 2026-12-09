@@ -23,6 +23,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.UUID;
+import java.time.Clock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,7 +46,7 @@ class AgendamentoPendentesTest {
     void setUp() {
         agendamentos = mock(AgendamentoRepository.class);
         service = new AgendamentoService(agendamentos, mock(DoadorRepository.class), mock(EnderecoRepository.class),
-                mock(DoacaoRepository.class), mock(ColetorRepository.class));
+                mock(DoacaoRepository.class), mock(ColetorRepository.class), Clock.systemDefaultZone());
 
         pendente = Agendamento.builder()
                 .status(StatusAgendamento.PENDENTE)
