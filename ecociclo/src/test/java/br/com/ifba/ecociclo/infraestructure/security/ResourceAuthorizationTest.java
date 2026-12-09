@@ -41,6 +41,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.time.Clock;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -84,7 +85,7 @@ class ResourceAuthorizationTest {
         AgendamentoRepository agendamentos = mock(AgendamentoRepository.class);
         AgendamentoService service = new AgendamentoService(
                 agendamentos, mock(DoadorRepository.class), mock(EnderecoRepository.class),
-                mock(DoacaoRepository.class), mock(ColetorRepository.class));
+                mock(DoacaoRepository.class), mock(ColetorRepository.class), Clock.systemDefaultZone());
 
         assertThrows(AccessDeniedException.class, () -> service.criarAgendamento(
                 new AgendamentoRequestDTO(otherId, otherId, null, null, new DoacaoRequestDTO("Papel", 1, "", 1))));
@@ -141,7 +142,7 @@ class ResourceAuthorizationTest {
     @Test
     void recompensasEResgatesRecusamOperacoesRestritas() {
         RecompensaService recompensaService = new RecompensaService(
-                mock(RecompensaRepository.class), mock(DoadorRepository.class), mock(ResgateRepository.class));
+                mock(RecompensaRepository.class), mock(DoadorRepository.class), mock(ResgateRepository.class), Clock.systemDefaultZone());
         RecompensaRequestDTO reward = new RecompensaRequestDTO("Caneca", 1, "", "Caneca", 10.0);
         assertThrows(AccessDeniedException.class, () -> recompensaService.salvar(reward));
         assertThrows(AccessDeniedException.class, () -> recompensaService.atualizar(otherId, reward));
@@ -189,7 +190,7 @@ class ResourceAuthorizationTest {
         when(agendamentos.findByStatusAndColetor_Id(org.mockito.ArgumentMatchers.any(), any())).thenReturn(java.util.List.of());
         AgendamentoService agendamentoService = new AgendamentoService(
                 agendamentos, mock(DoadorRepository.class), mock(EnderecoRepository.class),
-                mock(DoacaoRepository.class), mock(ColetorRepository.class));
+                mock(DoacaoRepository.class), mock(ColetorRepository.class), Clock.systemDefaultZone());
         agendamentoService.listarAgendamentos(null, null);
 
         DoacaoRepository doacoes = mock(DoacaoRepository.class);
@@ -226,7 +227,7 @@ class ResourceAuthorizationTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
         when(recompensas.findById(ownerId)).thenReturn(Optional.of(reward));
         when(resgates.existsByRecompensaId(ownerId)).thenReturn(false);
-        RecompensaService recompensaService = new RecompensaService(recompensas, mock(DoadorRepository.class), resgates);
+        RecompensaService recompensaService = new RecompensaService(recompensas, mock(DoadorRepository.class), resgates, Clock.systemDefaultZone());
         recompensaService.salvar(new RecompensaRequestDTO("Caneca", 1, "", "Caneca", 10.0));
         recompensaService.atualizar(ownerId, new RecompensaRequestDTO(null, null, null, null, null));
         recompensaService.deletar(ownerId);
@@ -270,7 +271,7 @@ class ResourceAuthorizationTest {
         when(doacoes.save(any(Doacao.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(agendamentos.save(any(Agendamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
         AgendamentoService agendamentoService = new AgendamentoService(
-                agendamentos, doadores, enderecos, doacoes, coletores);
+                agendamentos, doadores, enderecos, doacoes, coletores, Clock.systemDefaultZone());
         agendamentoService.criarAgendamento(new AgendamentoRequestDTO(
                 ownerId, otherId, null, null, new DoacaoRequestDTO("Papel", 1, "", 1)));
 
@@ -310,7 +311,7 @@ class ResourceAuthorizationTest {
         when(savedResgate.getDoador()).thenReturn(actor);
         when(savedResgate.getRecompensa()).thenReturn(reward);
         when(resgates.save(any(Resgate.class))).thenReturn(savedResgate);
-        RecompensaService recompensaService = new RecompensaService(recompensas, doadores, resgates);
+        RecompensaService recompensaService = new RecompensaService(recompensas, doadores, resgates, Clock.systemDefaultZone());
         recompensaService.resgatar(otherId, ownerId);
 
         Resgate ownedResgate = mock(Resgate.class);
@@ -344,6 +345,6 @@ class ResourceAuthorizationTest {
         when(resgates.findById(otherId)).thenReturn(Optional.of(resgate));
         when(resgates.save(any(Resgate.class))).thenReturn(resgate);
         when(recompensas.save(any(Recompensa.class))).thenReturn(reward);
-        new RecompensaService(recompensas, mock(DoadorRepository.class), resgates).confirmarRetirada(otherId);
+        new RecompensaService(recompensas, mock(DoadorRepository.class), resgates, Clock.systemDefaultZone()).confirmarRetirada(otherId);
     }
 }

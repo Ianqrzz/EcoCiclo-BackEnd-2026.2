@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.time.Clock;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +25,7 @@ public class AvaliacaoService {
 
     private final AvaliacaoRepository avaliacaoRepository;
     private final AgendamentoRepository agendamentoRepository;
+    private final Clock clock;
 
     @Transactional
     public AvaliacaoResponseDTO salvar(AvaliacaoRequestDTO dto) {
@@ -40,7 +42,7 @@ public class AvaliacaoService {
         Avaliacao avaliacao = Avaliacao.builder()
                 .nota(dto.nota())
                 .comentario(dto.comentario())
-                .data(LocalDateTime.now())
+                .data(LocalDateTime.now(clock))
                 .agendamento(agendamento)
                 .build();
 

@@ -26,6 +26,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.Clock;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -62,7 +63,7 @@ class AssociacaoAvaliacaoAutorizacaoTest {
 
         avaliacoes = mock(AvaliacaoRepository.class);
         agendamentos = mock(AgendamentoRepository.class);
-        avaliacaoService = new AvaliacaoService(avaliacoes, agendamentos);
+        avaliacaoService = new AvaliacaoService(avaliacoes, agendamentos, Clock.systemDefaultZone());
     }
 
     @AfterEach

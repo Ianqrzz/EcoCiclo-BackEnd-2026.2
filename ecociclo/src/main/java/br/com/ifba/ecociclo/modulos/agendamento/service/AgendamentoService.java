@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.time.Clock;
 
 @Service
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public class AgendamentoService {
     private final EnderecoRepository enderecoRepository;
     private final DoacaoRepository doacaoRepository;
     private final ColetorRepository coletorRepository;
+    private final Clock clock;
 
     @Transactional
     public AgendamentoResponseDTO criarAgendamento(AgendamentoRequestDTO dto) {
@@ -67,7 +69,7 @@ public class AgendamentoService {
                 .endereco(endereco)
                 .doacao(doacao)
                 .dataColeta(dto.dataColeta())
-                .dataCriacao(LocalDateTime.now())
+                .dataCriacao(LocalDateTime.now(clock))
                 .observacoes(dto.observacoes())
                 .status(StatusAgendamento.PENDENTE)
                 .pontosGerados(0.0)
